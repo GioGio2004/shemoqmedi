@@ -54,6 +54,7 @@ describe("scoring copy", () => {
     expect(copy.finalScoreLine(AWARD_RULES)).toContain("at least 3 jury votes");
     expect(copy.sotmRule(AWARD_RULES)).toContain("over 5 days");
     expect(copy.sotmRule(AWARD_RULES)).toContain("announced on the 6th");
+    expect(copy.sotmRule(AWARD_RULES)).toContain("at least 10 Site of the Day winners");
     expect(copy.sotyRule(AWARD_RULES)).toMatch(/^Shemoqmedi's highest award/);
     expect(copy.sotyRule(AWARD_RULES)).toContain("announced on 20 January");
     expect(copy.juryOnlyLine()).toMatch(/only the jury decides/i);
@@ -67,6 +68,7 @@ describe("scoring copy", () => {
       sotdMin: 7.4,
       bscMin: 9.1,
       monthlyRoundDays: 7,
+      sotmMinWinners: 15,
       yearlyRoundDays: 12,
       yearlyAnnounceDate: "02-03",
     };
@@ -79,6 +81,7 @@ describe("scoring copy", () => {
     expect(copy.bscRule(changed)).toContain("9.10 or more");
     expect(copy.finalScoreLine(changed)).toContain("at least 5 jury votes");
     expect(copy.sotmRule(changed)).toContain("announced on the 8th");
+    expect(copy.sotmRule(changed)).toContain("at least 15 Site of the Day winners");
     expect(copy.sotyRule(changed)).toContain("over 12 days");
     expect(copy.sotyRule(changed)).toContain("announced on 3 February");
     expect(copy.ruleCollectionAbout("nominees", changed)?.join(" ")).toContain("at least 5 jury votes");

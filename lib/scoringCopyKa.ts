@@ -64,7 +64,7 @@ export const awardsKa = (rules: AwardRules) => [
     en: "Site of the Month",
     crow: "წითელი ყვავი",
     href: "/collections/sotm",
-    rule: `ყოველი თვის 1 რიცხვში ჟიური თვის დღის საიტებს თავიდან აფასებს ${rules.monthlyRoundDays} დღის განმავლობაში. საუკეთესო ქულის მქონე იმარჯვებს და ${monthlyAnnounceDay(rules)} რიცხვში ცხადდება.`,
+    rule: `ყოველი თვის 1 რიცხვში ჟიური თვის დღის საიტებს თავიდან აფასებს ${rules.monthlyRoundDays} დღის განმავლობაში. საუკეთესო ქულის მქონე იმარჯვებს და ${monthlyAnnounceDay(rules)} რიცხვში ცხადდება. თვეს სჭირდება მინიმუმ ${rules.sotmMinWinners} დღის საიტი; ნაკლების შემთხვევაში იმ თვეს თვის საიტი არ ცხადდება.`,
   },
   {
     name: "წლის საიტი",

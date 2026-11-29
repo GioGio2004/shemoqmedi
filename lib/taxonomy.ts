@@ -168,6 +168,8 @@ export type AwardRules = {
   announceTime: string;
   timeZone: string;
   monthlyRoundDays: number;
+  /** A month needs this many Site of the Day winners for a Site of the Month. */
+  sotmMinWinners: number;
   yearlyRoundDays: number;
   /** "MM-DD". */
   yearlyAnnounceDate: string;
@@ -192,6 +194,7 @@ export const AWARD_RULES: AwardRules = {
   announceTime: "00:00",
   timeZone: "Asia/Tbilisi",
   monthlyRoundDays: 5,
+  sotmMinWinners: 10,
   yearlyRoundDays: 10,
   yearlyAnnounceDate: "01-20",
   resubmitMonths: 12,

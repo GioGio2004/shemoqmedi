@@ -63,7 +63,7 @@ export const sotdRule = (rules: AwardRules) =>
   `Eligible sites with ${score(rules, rules.sotdMin)} or more join the Site of the Day queue, best score first. Each day one site from the queue is announced: one winner a day, and a site can win only once. Sites left in the queue carry over to the following days. If the queue is empty, the day has no winner; a past winner is never repeated.`;
 
 export const sotmRule = (rules: AwardRules) =>
-  `On the 1st of each month the jury scores the month's Site of the Day winners again, over ${rules.monthlyRoundDays} days. The highest score wins, announced on the ${ordinal(monthlyAnnounceDay(rules))}.`;
+  `On the 1st of each month the jury scores the month's Site of the Day winners again, over ${rules.monthlyRoundDays} days. The highest score wins, announced on the ${ordinal(monthlyAnnounceDay(rules))}. A month needs at least ${rules.sotmMinWinners} Site of the Day winners; with fewer, there is no Site of the Month that month.`;
 
 export const sotyRule = (rules: AwardRules) =>
   `Shemoqmedi's highest award. In January the jury scores the year's Sites of the Month over ${rules.yearlyRoundDays} days. The highest score wins, announced on ${yearlyAnnounceText(rules)}.`;

@@ -106,7 +106,7 @@ export function JuryRounds() {
       {rounds.length === 0 ? (
         <p className="max-w-xl text-sm leading-relaxed text-black/60">
           No round is open. The Site of the Month round opens on the 1st of each month for last month&apos;s Sites of
-          the Day; the Site of the Year round opens on 1 January.
+          the Day, once a month has enough of them; the Site of the Year round opens on 1 January.
         </p>
       ) : (
         rounds.map((r) => (
