@@ -3,15 +3,25 @@ import Link from "next/link";
 import type { PublicListing } from "@/convex-helpers-api";
 import { PillLink } from "@/components/site/ui";
 import { latestBsc, withRef } from "@/lib/listings";
-import { SOTD_PATH, formatDay, todaysPick, utcToday } from "@/lib/sotd";
+import { SOTD_PATH, formatDay, todaysPick, utcToday, wonOn } from "@/lib/sotd";
 import { outboundRel } from "@/lib/ref";
 import { awardName } from "@/lib/collections";
+import { AWARDS } from "@/lib/taxonomy";
 import { AwardBadge, ScoreBadge } from "./Badges";
 
 type Frame = { label: string; listing: PublicListing; href?: string };
 
-function frames(listings: PublicListing[]): Frame[] {
-  const today = utcToday();
+/** The label for a site the admin chose: today's Site of the Day, else its best award, else "Featured". */
+function chosenFrame(listing: PublicListing, today: string): Frame {
+  if (wonOn(listing) === today) {
+    return { label: `Site of the Day · ${formatDay(today, "short")}`, listing, href: SOTD_PATH };
+  }
+  const best = AWARDS.find((a) => a.slug !== "F100" && listing.awards.includes(a.slug));
+  return { label: best ? best.name : "Featured", listing };
+}
+
+/** The automatic frames: today's Site of the Day (or the day's pick) and the latest Best Solo Creation. */
+function automaticFrames(listings: PublicListing[], today: string): Frame[] {
   const bsc = latestBsc(listings);
   // Today's Site of the Day; on a day without one, a different featured site
   // each day (never a past winner), so this frame never sits on one site.
@@ -33,13 +43,38 @@ function frames(listings: PublicListing[]): Frame[] {
 }
 
 /**
- * The two headline sites side by side: today's Site of the Day (left) and
+ * Two cards, left and right. The sites chosen on the admin's Featured page
+ * come first; any empty card is filled automatically, and when there is no
+ * Best Solo Creation yet a second featured site takes its place, so the
+ * section never shows a single card while there are sites to show.
+ */
+export function showcaseFrames(listings: PublicListing[], today = utcToday()): Frame[] {
+  const out: Frame[] = listings
+    .filter((l) => l.showcaseRank && l.coverUrl)
+    .sort((a, b) => (a.showcaseRank ?? 0) - (b.showcaseRank ?? 0))
+    .slice(0, 2)
+    .map((l) => chosenFrame(l, today));
+  const shown = () => out.map((f) => f.listing.slug);
+  for (const frame of automaticFrames(listings, today)) {
+    if (out.length >= 2) break;
+    if (!shown().includes(frame.listing.slug)) out.push(frame);
+  }
+  if (out.length < 2) {
+    const extra = todaysPick(listings, { today, exclude: shown() });
+    if (extra) out.push(extra.kind === "sotd" ? chosenFrame(extra.listing, today) : { label: "Featured", listing: extra.listing });
+  }
+  return out;
+}
+
+/**
+ * The two headline sites side by side, right under the home header: the
+ * admin's picks (Featured page), else today's Site of the Day (left) and the
  * latest Best Solo Creation (right). Server component, zero client JS of its own.
  * Below the fold (under the slider and the page heading), so its images load
  * lazily and leave the bandwidth to the slider's first slide.
  */
 export function HeroShowcase({ listings }: { listings: PublicListing[] }) {
-  const items = frames(listings);
+  const items = showcaseFrames(listings);
   if (items.length === 0) return null;
 
   return (

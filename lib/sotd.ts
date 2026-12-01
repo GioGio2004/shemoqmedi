@@ -60,7 +60,7 @@ export function todaysPick(
   listings: PublicListing[],
   { today = utcToday(), exclude = [] as string[] } = {},
 ): { listing: PublicListing; kind: "sotd" | "featured" } | null {
-  const winner = listings.find((l) => wonOn(l) === today);
+  const winner = listings.find((l) => wonOn(l) === today && !exclude.includes(l.slug));
   if (winner) return { listing: winner, kind: "sotd" };
 
   const pool = listings

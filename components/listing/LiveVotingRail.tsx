@@ -45,7 +45,7 @@ export function LiveVotingRail({ listings }: { listings: PublicListing[] }) {
           >
             {nominees.map((listing) => (
               <li key={listing.slug} className="w-[80vw] shrink-0 snap-start md:w-[45%] lg:w-[32%]">
-                <ListingCard listing={listing} showCountdown />
+                <ListingCard listing={listing} />
               </li>
             ))}
           </DragRail>

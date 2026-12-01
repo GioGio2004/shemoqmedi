@@ -5,9 +5,9 @@ import Link from "next/link";
 import type { PublicListing } from "@/convex-helpers-api";
 import { categoryName } from "@/lib/collections";
 import { outboundRel, withRefClient } from "@/lib/ref";
+import { AWARDS } from "@/lib/taxonomy";
 import { cn } from "@/lib/utils";
-import { AwardBadge, ScoreBadge } from "./Badges";
-import { Countdown } from "./Countdown";
+import { ScoreBadge } from "./Badges";
 import { SaveIcon } from "./SaveButton";
 import { ArrowIcon } from "@/components/site/ui";
 
@@ -15,18 +15,13 @@ import { ArrowIcon } from "@/components/site/ui";
  * Directory card. 16:9 screenshot only: preview videos play on the listing
  * page alone, so grids of cards stay light and fast (a dozen looping videos
  * on the home page was most of its weight). On hover: slow zoom and a
- * floating "Visit site" pill.
+ * floating "Visit site" pill. Nothing sits on the image but the save button:
+ * no award pills and no voting countdown; a site's awards are one quiet line
+ * of text under the card.
  */
-export function ListingCard({
-  listing,
-  priority = false,
-  showCountdown,
-}: {
-  listing: PublicListing;
-  priority?: boolean;
-  showCountdown?: boolean;
-}) {
-  const countdown = showCountdown ?? listing.status === "in_voting";
+export function ListingCard({ listing, priority = false }: { listing: PublicListing; priority?: boolean }) {
+  // Highest award first (Site of the Year ... First 100), by name.
+  const awards = AWARDS.filter((a) => listing.awards.includes(a.slug)).map((a) => a.name);
 
   return (
     <article className="group relative">
@@ -44,13 +39,6 @@ export function ListingCard({
             />
           )}
         </Link>
-
-        <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">
-          {listing.awards.map((a) => (
-            <AwardBadge key={a} award={a} />
-          ))}
-          {countdown && <Countdown endsAt={listing.votingEndsAt} />}
-        </div>
 
         <SaveIcon slug={listing.slug} title={listing.title} className="absolute top-3 right-3" />
 
@@ -89,6 +77,7 @@ export function ListingCard({
         {" · "}
         {categoryName(listing.category)}
       </p>
+      {awards.length > 0 && <p className="mt-1.5 truncate text-xs font-light text-black/60">{awards.join(" · ")}</p>}
       {listing.technologies.length > 0 && (
         <p className="mt-2 font-mono text-[10px] tracking-[0.08em] text-black/55 uppercase">
           {listing.technologies.slice(0, 2).join(" · ")}

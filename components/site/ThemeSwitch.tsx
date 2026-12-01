@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 /** localStorage key; THEME_SCRIPT (app/layout.tsx) reads it before first paint. */
 export const THEME_KEY = "theme";
-const THEME_COLORS = { light: "#ffffff", orange: "#0a0a0a" } as const;
+const THEME_COLORS = { light: "#f4f1ea", orange: "#0a0a0a" } as const;
 /** "system" (default): follows the device's light/dark setting (dark = black + orange). */
 type Choice = "system" | "light" | "orange";
 
@@ -39,14 +39,14 @@ function stored(): Choice {
 }
 
 const OPTIONS: { value: Choice; label: string; swatch: [string, string] }[] = [
-  { value: "system", label: "System", swatch: ["#ffffff", "#0a0a0a"] },
-  { value: "light", label: "White", swatch: ["#ffffff", "#000000"] },
+  { value: "system", label: "System", swatch: ["#f4f1ea", "#0a0a0a"] },
+  { value: "light", label: "Off-white", swatch: ["#f4f1ea", "#000000"] },
   { value: "orange", label: "Black + orange", swatch: ["#0a0a0a", "#ff4d00"] },
 ];
 
 /**
  * The theme switch in the mega menu: System (default, follows the device),
- * white + black, or black + orange, as a segmented control with swatches.
+ * off-white + black, or black + orange, as a segmented control with swatches.
  */
 export function ThemeSwitch({ className }: { className?: string }) {
   const [choice, setChoice] = useState<Choice>("system");

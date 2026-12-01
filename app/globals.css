@@ -4,14 +4,19 @@
 /*
  * shemoqmedi design system
  * ─────────────────────────────────────────────────────────────────────────
- * White and black only. White is the surface; black is the logo, text,
- * hairlines (at low opacity) and primary buttons. All colour on the page
- * comes from the listed websites' screenshots. No shadows, no glow.
- * Layout language follows the Kencho Group light theme.
+ * Off-white and black only. Off-white (#f4f1ea, the brand's paper) is the
+ * surface; black is the logo, text, hairlines (at low opacity) and primary
+ * buttons. All colour on the page comes from the listed websites'
+ * screenshots. No shadows, no glow. Layout language follows the Kencho Group
+ * light theme.
  */
 :root {
-  --white: #ffffff;
+  --white: #f4f1ea;
   --black: #000000;
+  /* Tailwind's bg-white / text-white read this, so every "white" utility is
+     the off-white paper (pure white was too bright). The orange theme below
+     swaps it the same way. */
+  --color-white: #f4f1ea;
 
   /* shadcn / Clerk tokens */
   --radius: 0.75rem;
@@ -37,9 +42,9 @@
   /* The one brand accent (used by the black + orange theme and share cards). */
   --orange: #ff4d00;
   /* Header and menu glass. */
-  --glass: rgb(255 255 255 / 0.55);
-  --glass-menu: rgb(255 255 255 / 0.6);
-  --glass-solid: rgb(255 255 255 / 0.94);
+  --glass: rgb(244 241 234 / 0.55);
+  --glass-menu: rgb(244 241 234 / 0.6);
+  --glass-solid: rgb(244 241 234 / 0.94);
   --glass-line: rgb(0 0 0 / 0.08);
 }
 

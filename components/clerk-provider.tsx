@@ -27,7 +27,7 @@ export function ClerkProvider({ children, appearance, ...props }: ClerkProviderP
         variables: {
           colorPrimary: "#000000",
           colorText: "#000000",
-          colorBackground: "#ffffff",
+          colorBackground: "#f4f1ea",
           borderRadius: "0.75rem",
           fontFamily: "var(--font-inter), system-ui, sans-serif",
         },

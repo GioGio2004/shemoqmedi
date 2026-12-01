@@ -60,7 +60,7 @@ export const GONE_HTML = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Page removed | Shemoqmedi</title>
-<style>body{margin:0;min-height:100dvh;display:grid;place-items:center;font:500 16px/1.4 ui-sans-serif,system-ui,sans-serif;background:#fff;color:#000}main{padding:24px;text-align:center}h1{font-size:clamp(4rem,16vw,12rem);line-height:.86;letter-spacing:-.065em;margin:0 0 24px}a{color:#000}</style>
+<style>body{margin:0;min-height:100dvh;display:grid;place-items:center;font:500 16px/1.4 ui-sans-serif,system-ui,sans-serif;background:#f4f1ea;color:#000}main{padding:24px;text-align:center}h1{font-size:clamp(4rem,16vw,12rem);line-height:.86;letter-spacing:-.065em;margin:0 0 24px}a{color:#000}</style>
 </head>
 <body><main><h1>410</h1><p>This page was removed for good.</p><p><a href="/">All websites</a></p></main></body>
 </html>`;

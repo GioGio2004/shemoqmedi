@@ -67,7 +67,6 @@ export function HeroSlider({ listings }: { listings: PublicListing[] }) {
   const titleRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLSpanElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
-  const cursorLabelRef = useRef<HTMLSpanElement>(null);
 
   const pos = useRef({ p: 0 }); // fractional ring index at the centre
   const step = useRef(0); // px between card centres
@@ -271,11 +270,6 @@ export function HeroSlider({ listings }: { listings: PublicListing[] }) {
     };
   }, []);
 
-  const setLabel = (text: string) => {
-    const label = cursorLabelRef.current;
-    if (label && label.textContent !== text) label.textContent = text;
-  };
-
   const trackCursor = (e: React.PointerEvent, snap = false) => {
     const c = cursor.current;
     const vp = viewportRef.current;
@@ -288,7 +282,6 @@ export function HeroSlider({ listings }: { listings: PublicListing[] }) {
       c.x(x);
       c.y(y);
     }
-    if (!(drag.current && moved.current)) setLabel(interactive ? "Drag" : "View");
   };
 
   const onPointerEnter = (e: React.PointerEvent) => {
@@ -321,7 +314,6 @@ export function HeroSlider({ listings }: { listings: PublicListing[] }) {
       const dx = ev.clientX - g.x;
       if (!moved.current && Math.abs(dx) > 6) {
         moved.current = true;
-        setLabel("Drag");
       }
       if (!moved.current) return;
       const now = performance.now();
@@ -475,15 +467,13 @@ export function HeroSlider({ listings }: { listings: PublicListing[] }) {
           );
         })}
 
-        {/* Cursor follower: View / Drag. */}
+        {/* Cursor follower: an arrow, the site's "open / move" sign. */}
         <div
           ref={cursorRef}
           aria-hidden="true"
           className="pointer-events-none absolute top-0 left-0 z-[200] hidden size-[88px] scale-0 place-items-center rounded-full bg-black text-white pointer-fine:grid"
         >
-          <span ref={cursorLabelRef} className="text-[11px] font-semibold tracking-[0.08em] uppercase">
-            {interactive ? "Drag" : "View"}
-          </span>
+          <ArrowIcon className="size-6" />
         </div>
       </div>
 

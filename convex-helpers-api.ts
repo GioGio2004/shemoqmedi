@@ -68,6 +68,8 @@ export type PublicListing = {
   isDoFollow?: boolean;
   /** Position in the home page's featured header (1 = first), chosen in the admin. null: not featured. Optional until the backend with it is deployed. */
   featuredRank?: number | null;
+  /** Place in the two big cards under the home header (1 = left, 2 = right), chosen in the admin. null: automatic. Optional until the backend with it is deployed. */
+  showcaseRank?: number | null;
   coverUrl: string | null; // first screenshot: 16:9, or a full page that scrolls
   galleryUrls: string[]; // up to 4 more screenshots, in order
   videoUrl: string | null; // short muted hover preview
