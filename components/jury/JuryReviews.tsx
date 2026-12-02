@@ -36,7 +36,7 @@ export function JuryReviews({ reviews }: { reviews: JuryReview[] }) {
         {shown.map((r) => (
           <li key={r.juror.slug} className="grid gap-4 border-b border-black/10 py-6 last:border-b-0">
             <div className="flex items-center gap-3.5">
-              <JurorAvatar url={r.juror.imageUrl} size={48} />
+              <JurorAvatar url={r.juror.imageUrl} name={r.juror.name} size={48} />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold tracking-[-0.02em]">
                   {r.profilePublic ? (

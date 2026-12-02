@@ -28,7 +28,7 @@ function initials(name: string) {
 export function JurorPhoto({
   url,
   name,
-  alt = "",
+  alt,
   width,
   height,
   mono = true,
@@ -46,7 +46,11 @@ export function JurorPhoto({
   fallbackAvatar?: string | null;
   /** The initials chip over the default avatar. Turn off where the box is small. */
   fallbackInitials?: boolean;
-  /** Empty (decorative) where the name is printed beside the photo. */
+  /**
+   * Defaults to their name: a real portrait is content (Google Images, screen
+   * readers on its own). The default avatar is a generic picture and stays
+   * decorative.
+   */
   alt?: string;
   /** Rendered size in CSS px; the image is fetched at twice that. */
   width: number;
@@ -62,7 +66,7 @@ export function JurorPhoto({
         // eslint-disable-next-line @next/next/no-img-element -- Clerk/ImageKit resize it themselves
         <img
           src={sizedPhotoUrl(url, width * 2, height * 2)}
-          alt={alt}
+          alt={alt ?? name}
           width={width}
           height={height}
           loading={priority ? "eager" : "lazy"}

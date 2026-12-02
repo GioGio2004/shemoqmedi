@@ -348,7 +348,7 @@ export function JurorProfileView({
                     {r.listing.coverUrl && (
                       <Image
                         src={r.listing.coverUrl}
-                        alt=""
+                        alt={`${r.listing.title} website, main screenshot`}
                         fill
                         sizes="(max-width: 640px) 100vw, (max-width: 1280px) 40vw, 480px"
                         className="object-cover object-top"

@@ -10,6 +10,7 @@ import { PillLink } from "@/components/site/ui";
 import { regionName } from "@/lib/collections";
 import { hostOf } from "@/lib/format";
 import { isImageKit } from "@/lib/imageLoader";
+import { pageImageUrl } from "@/lib/imageSeo";
 import { getCreator, getCreators } from "@/lib/listings";
 import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
 
@@ -166,7 +167,7 @@ export default async function CreatorPage({ params }: Params) {
           name: listing.title,
           url: listing.url,
           mainEntityOfPage: { "@id": page },
-          image: listing.coverUrl ?? undefined,
+          image: listing.coverUrl ? pageImageUrl(listing.coverUrl) : undefined,
           creator: { "@id": creatorId },
         };
       }),
@@ -346,7 +347,7 @@ export default async function CreatorPage({ params }: Params) {
                   {/* eslint-disable-next-line @next/next/no-img-element -- the award's own badge SVG */}
                   <img
                     src={badgePath(a.slug, { shape: "seal" })}
-                    alt=""
+                    alt={`${a.name} badge, ${a.listing.title}`}
                     width={88}
                     height={88}
                     loading="lazy"

@@ -137,13 +137,13 @@ export default async function JuryGuidePage() {
                     className="relative block aspect-video overflow-hidden rounded-2xl border border-black/10 bg-black/5"
                     aria-label={`${example.title} on Shemoqmedi`}
                   >
-                    <Image src={example.coverUrl} alt="" fill sizes="(max-width: 768px) 100vw, 640px" className="object-cover object-top" />
+                    <Image src={example.coverUrl} alt={`${example.title} website, main screenshot`} fill sizes="(max-width: 768px) 100vw, 640px" className="object-cover object-top" />
                   </Link>
                 )}
                 {exampleReviews.map((r) => (
                   <div key={r.juror.slug} className="grid gap-3 rounded-2xl border border-black/10 p-5">
                     <div className="flex items-center gap-3">
-                      <JurorAvatar url={r.juror.imageUrl} size={40} />
+                      <JurorAvatar url={r.juror.imageUrl} name={r.juror.name} size={40} />
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-semibold text-black">{r.juror.name}</p>
                         <p className="truncate text-xs">{r.juror.title}</p>
@@ -217,7 +217,7 @@ export default async function JuryGuidePage() {
                   {jurors.map((j) => (
                     <li key={j.slug}>
                       <Link href={`/jury/${j.slug}`} className="flex items-center gap-3 !no-underline">
-                        <JurorAvatar url={j.imageUrl} size={40} />
+                        <JurorAvatar url={j.imageUrl} name={j.name} size={40} />
                         <span className="min-w-0">
                           <span className="block truncate font-semibold text-black">{j.name}</span>
                           <span className="block truncate text-xs text-black/60">{j.title}</span>

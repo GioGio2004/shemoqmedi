@@ -21,7 +21,7 @@ import { formatDate, formatScore, hostOf } from "@/lib/format";
 import { isImageKit, optimizedImageUrl } from "@/lib/imageLoader";
 import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
 import { AWARDS, listingCategories } from "@/lib/taxonomy";
-import { listingImageUrls, screenshotCaption, listingVideo } from "@/lib/imageSeo";
+import { listingImageUrls, screenshotCaption, listingVideo, pageImageUrl } from "@/lib/imageSeo";
 import { badgeLabel, badgePath } from "@/lib/badgeInfo";
 import { SavePill } from "@/components/listing/SaveButton";
 
@@ -242,7 +242,7 @@ function buildJsonLd(listing: PublicListing, meta: { title: string; description:
         description: meta.description,
         inLanguage: "en",
         isPartOf: { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: SITE_NAME, url: `${SITE_URL}/` },
-        primaryImageOfPage: listing.coverUrl ?? undefined,
+        primaryImageOfPage: listing.coverUrl ? pageImageUrl(listing.coverUrl) : undefined,
         datePublished: published,
         breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
         mainEntity: { "@id": `${pageUrl}#work` },
@@ -254,14 +254,15 @@ function buildJsonLd(listing: PublicListing, meta: { title: string; description:
         description: listing.tagline,
         url: listing.url,
         // Google Images reads creator and creditText from ImageObject and
-        // shows them with the screenshot (same URLs as the image sitemap).
+        // shows them with the screenshot (same URLs as the image sitemap and
+        // the page's <img src>).
         image:
           images.length > 0
             ? images.map((src, i) => ({
                 "@type": "ImageObject",
                 "@id": `${pageUrl}#screenshot-${i + 1}`,
-                contentUrl: src,
-                url: src,
+                contentUrl: pageImageUrl(src),
+                url: pageImageUrl(src),
                 name: screenshotCaption(listing.title, i, images.length),
                 caption: `${screenshotCaption(listing.title, i, images.length)}, web design by ${listing.creditName}`,
                 creator,
@@ -578,7 +579,7 @@ export default async function SitePage({ params }: { params: Promise<{ slug: str
                     <li key={a.slug}>
                       <Link href={`/awards/${a.slug}`} className="group flex items-center gap-4">
                         {/* eslint-disable-next-line @next/next/no-img-element -- the award's own SVG badge */}
-                        <img src={badgePath(a.slug, { shape: "tag" })} alt="" height={40} className="h-10 w-auto shrink-0" />
+                        <img src={badgePath(a.slug, { shape: "tag" })} alt={`${badgeLabel(a.tier, a.period, a.date)} badge`} height={40} className="h-10 w-auto shrink-0" />
                         <span className="text-sm group-hover:underline group-hover:underline-offset-4">
                           {badgeLabel(a.tier, a.period, a.date)}
                         </span>

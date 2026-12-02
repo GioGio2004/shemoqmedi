@@ -1,12 +1,30 @@
 import type { PublicListing } from "@/convex-helpers-api";
+import { optimizedImageUrl } from "@/lib/imageLoader";
+import { absoluteUrl } from "@/lib/site";
 
 // Screenshots are the main content of the site, so Google Images gets told
 // about every one: in the image sitemap (app/sitemap.ts) and as ImageObject
-// data on the listing page. Both use the original file URL (ImageKit, or an
-// older Convex file), the stable address of the image; the page itself shows
-// resized copies through /_next/image.
+// data on the listing page. Both give the exact URL the page's <img src>
+// carries (pageImageUrl), so the sitemap, the structured data and the page
+// all name one image instead of three. Google Images indexes the URL it finds
+// in the page; a sitemap URL that never appears there is a separate image
+// with no page text (alt, caption) around it.
 
-/** Every screenshot of a listing, cover first. */
+/**
+ * Widest size in images.deviceSizes (next.config.ts). next/image puts the
+ * widest generated size in the fallback `src`, so this plus MediaImage's
+ * quality (90, the optimizedImageUrl default) reproduces that `src` exactly.
+ */
+const SRC_WIDTH = 2560;
+
+/** The absolute URL of a listing image as MediaImage renders it in `src`. */
+export function pageImageUrl(src: string) {
+  const url = optimizedImageUrl(src, SRC_WIDTH);
+  // With NEXT_PUBLIC_IMAGE_CDN=imagekit it is already an absolute ImageKit URL.
+  return url.startsWith("/") ? absoluteUrl(url) : url;
+}
+
+/** Every screenshot of a listing, cover first (the uploaded file URLs). */
 export function listingImageUrls(listing: Pick<PublicListing, "coverUrl" | "galleryUrls">) {
   return [listing.coverUrl, ...listing.galleryUrls].filter((src): src is string => !!src);
 }

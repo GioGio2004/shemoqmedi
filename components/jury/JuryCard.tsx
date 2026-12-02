@@ -45,7 +45,7 @@ export function JuryCard({
       )}
     >
       <div className="flex items-start justify-between gap-4">
-        <JurorAvatar url={juror.imageUrl} size={lg ? 120 : 72} />
+        <JurorAvatar url={juror.imageUrl} name={juror.name} size={lg ? 120 : 72} />
         {juror.isFounding && (
           <span className="inline-flex h-7 items-center rounded-full bg-black px-3 text-[10.5px] font-semibold tracking-[0.08em] text-white uppercase">
             Founding Jury

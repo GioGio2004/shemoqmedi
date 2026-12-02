@@ -22,10 +22,13 @@ export function sizedAvatarUrl(url: string, px: number) {
  */
 export function JurorAvatar({
   url,
+  name,
   size = 48,
   className,
 }: {
   url: string | null;
+  /** Whose photo it is: the alt text (empty, decorative, when left out). */
+  name?: string;
   size?: number;
   className?: string;
 }) {
@@ -34,7 +37,7 @@ export function JurorAvatar({
       // eslint-disable-next-line @next/next/no-img-element -- Clerk/ImageKit resize it themselves
       <img
         src={sizedAvatarUrl(url, size * 2)}
-        alt=""
+        alt={name ?? ""}
         width={size}
         height={size}
         loading="lazy"

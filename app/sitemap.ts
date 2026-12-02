@@ -3,7 +3,7 @@ import type { PublicListing } from "@/convex-helpers-api";
 import { MIN_INDEXABLE, MIN_INDEXABLE_COLLECTION, routedCollections } from "@/lib/collections";
 import { SOTD_PATH, sotdWinners } from "@/lib/sotd";
 import { getAwardSlugs, getCreators, getJurorSlugs, getPublicListings, getPublicSlugs } from "@/lib/listings";
-import { listingImageUrls, listingVideo } from "@/lib/imageSeo";
+import { listingImageUrls, listingVideo, pageImageUrl } from "@/lib/imageSeo";
 import { absoluteUrl } from "@/lib/site";
 import { escapeSitemap } from "@/lib/sitemapXml";
 import { KA_PAGES, kaTwinOf } from "@/lib/kaPages";
@@ -35,9 +35,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ls.length ? new Date(Math.max(...ls.map((l) => updated.get(l.slug) ?? l.publishedAt))) : undefined;
 
   // Image sitemap: each site page lists its screenshots, each creator page
-  // the covers of their sites (lib/imageSeo.ts).
+  // the covers of their sites, at the URL the page's <img src> carries
+  // (lib/imageSeo.ts pageImageUrl).
   const bySlug = new Map(listings.map((l) => [l.slug, l]));
-  const imagesOf = (l: PublicListing | undefined) => (l ? listingImageUrls(l) : []);
+  const imagesOf = (l: PublicListing | undefined) => (l ? listingImageUrls(l).map(pageImageUrl) : []);
   // Video sitemap: the walkthrough recording on its site page (same data as
   // the page's VideoObject).
   const videosOf = (l: PublicListing | undefined) => {
@@ -56,7 +57,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       : [];
   };
   const creatorCovers = (slug: string) =>
-    listings.flatMap((l) => (l.creator?.slug === slug && l.coverUrl ? [l.coverUrl] : []));
+    listings.flatMap((l) => (l.creator?.slug === slug && l.coverUrl ? [pageImageUrl(l.coverUrl)] : []));
 
   // Titles and taglines are free text ("Agency & Production"): escape them all.
   return escapeSitemap([

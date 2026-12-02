@@ -147,6 +147,13 @@ const nextConfig: NextConfig = {
     // 90 for listing media (MediaImage: covers are mockups with small text), 75 for the rest.
     qualities: [75, 90],
     formats: ["image/webp"],
+    // Next's default answers /_next/image with "Content-Disposition:
+    // attachment" (a download, not a picture to show), which is a poor signal
+    // for Google Images, and these are the URLs the pages and the image
+    // sitemap name (lib/imageSeo.ts). The default guards against SVG served
+    // from arbitrary hosts; here SVG stays off (no dangerouslyAllowSVG) and
+    // only our own image hosts below are allowed, so inline is safe.
+    contentDispositionType: "inline",
     remotePatterns: [
       { protocol: "https", hostname: "ik.imagekit.io", pathname: "/**" },
       { protocol: "https", hostname: "img.clerk.com", pathname: "/**" },
