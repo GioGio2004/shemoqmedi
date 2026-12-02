@@ -1,7 +1,7 @@
 "use client";
 
 import Image, { type ImageProps } from "next/image";
-import { imageKitResizes, imagekitLoader, isImageKit } from "@/lib/imageLoader";
+import { imageKitResizes, imagekitLoader, imagekitOriginal, isImageKit } from "@/lib/imageLoader";
 
 /**
  * next/image for listing media. Every file, ImageKit uploads included, goes
@@ -10,9 +10,19 @@ import { imageKitResizes, imagekitLoader, isImageKit } from "@/lib/imageLoader";
  * ImageKit files are resized by ImageKit instead (lib/imageLoader.ts). A client
  * component so server pages can use it (a loader function cannot be passed
  * from the server).
+ *
+ * Quality 90 unless a caller asks otherwise: listing covers are mostly
+ * device mockups with small text on the screen, and Next's default 75
+ * re-compresses them visibly soft. 90 is one of images.qualities in
+ * next.config.ts.
  */
+export const MEDIA_QUALITY = 90;
+
 export function MediaImage(props: ImageProps) {
-  const { alt, ...rest } = props;
-  const loader = imageKitResizes && isImageKit(rest.src) ? imagekitLoader : rest.loader;
-  return <Image {...rest} alt={alt} loader={loader} />;
+  const { alt, quality, src, ...rest } = props;
+  const ik = isImageKit(src);
+  const loader = imageKitResizes && ik ? imagekitLoader : rest.loader;
+  // Next's optimiser gets the uploaded file itself (see imagekitOriginal).
+  const source = ik && !imageKitResizes ? imagekitOriginal(src) : src;
+  return <Image {...rest} src={source} alt={alt} quality={quality ?? MEDIA_QUALITY} loader={loader} />;
 }

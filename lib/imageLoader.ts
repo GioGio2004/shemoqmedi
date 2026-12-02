@@ -16,6 +16,21 @@ export function isImageKit(src: unknown): src is string {
 export const imageKitResizes = process.env.NEXT_PUBLIC_IMAGE_CDN === "imagekit";
 
 /**
+ * The file as it was uploaded (ImageKit's orig-true), for Next's optimiser
+ * to resize. A plain ImageKit URL is re-compressed by ImageKit at its default
+ * quality before the optimiser compresses it again: two lossy saves on top of
+ * the upload's, which turn the small text in a mockup cover soft. URLs that
+ * already carry a transformation are left as they are.
+ */
+export function imagekitOriginal(src: string) {
+  if (!isImageKit(src)) return src;
+  const url = new URL(src);
+  if (url.searchParams.has("tr")) return src;
+  url.searchParams.set("tr", "orig-true");
+  return url.toString();
+}
+
+/**
  * next/image loader for ImageKit files: ImageKit's CDN resizes and
  * re-encodes at the exact width the page asks for (f-auto = AVIF or WebP,
  * whichever the browser takes). Opt-in only (imageKitResizes), applied per
@@ -35,7 +50,7 @@ export function imagekitLoader({ src, width, quality }: ImageLoaderProps) {
  * images.deviceSizes or images.imageSizes and `quality` one of
  * images.qualities in next.config.ts, or /_next/image answers 400.
  */
-export function optimizedImageUrl(src: string, width: number, quality = 75) {
+export function optimizedImageUrl(src: string, width: number, quality = 90) {
   if (imageKitResizes && isImageKit(src)) return imagekitLoader({ src, width, quality });
-  return `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=${quality}`;
+  return `/_next/image?url=${encodeURIComponent(imagekitOriginal(src))}&w=${width}&q=${quality}`;
 }

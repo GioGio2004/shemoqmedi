@@ -144,7 +144,7 @@ const nextConfig: NextConfig = {
     // (lib/imageLoader.ts optimizedImageUrl) must be listed here.
     deviceSizes: [640, 828, 1080, 1280, 1920, 2560],
     imageSizes: [256, 384],
-    // 90 for the screenshot lightbox (ScreenshotGallery), 75 everywhere else.
+    // 90 for listing media (MediaImage: covers are mockups with small text), 75 for the rest.
     qualities: [75, 90],
     formats: ["image/webp"],
     remotePatterns: [
