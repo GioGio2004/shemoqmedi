@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { JurorPublic } from "@/convex-helpers-api";
 import { JurorPhoto } from "./JurorPhoto";
 
-export type DirectoryMember = JurorPublic & { evaluations: number };
+/** A member tile. How many sites a juror scored is not shown here (only on their own dashboard and in the admin). */
+export type DirectoryMember = JurorPublic;
 
 /** The directory's words, in English (default) or Georgian (/ka/jury). */
 const COPY = {
@@ -10,7 +11,6 @@ const COPY = {
     heading: "Members",
     jurors: (n: number) => `${n} ${n === 1 ? "juror" : "jurors"}`,
     members: (n: number) => `${n} ${n === 1 ? "member" : "members"}`,
-    scored: (n: number) => `${n} scored`,
     founding: "Founding",
     noPanel: "Jury",
   },
@@ -18,7 +18,6 @@ const COPY = {
     heading: "წევრები",
     jurors: (n: number) => `${n} ჟიურის წევრი`,
     members: (n: number) => `${n} წევრი`,
-    scored: (n: number) => `${n} შეფასება`,
     founding: "დამფუძნებელი",
     noPanel: "ჟიური",
   },
@@ -73,9 +72,9 @@ function Member({ juror, t }: { juror: DirectoryMember; t: Copy }) {
             {juror.name}
           </p>
           <p className="line-clamp-2 text-sm leading-snug text-black/70">{juror.title}</p>
-          <p className="mt-1 font-mono text-[10.5px] font-medium tracking-[0.08em] text-black/50 uppercase tabular-nums">
-            {[juror.location, t.scored(juror.evaluations)].filter(Boolean).join(" · ")}
-          </p>
+          {juror.location && (
+            <p className="mt-1 font-mono text-[10.5px] font-medium tracking-[0.08em] text-black/50 uppercase">{juror.location}</p>
+          )}
         </div>
       </Link>
     </li>

@@ -16,7 +16,6 @@ function member(slug: string, category: string | null, panel: JurorPanel | null)
     bio: null,
     isFounding: false,
     imageUrl: null,
-    evaluations: 0,
   };
 }
 

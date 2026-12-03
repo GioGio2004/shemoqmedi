@@ -22,9 +22,8 @@ export async function generateStaticParams() {
   return (await getJurorSlugs()).map(({ slug }) => ({ slug }));
 }
 
-function describe(rules: AwardRules, name: string, title: string, panel: string, reviews: number) {
-  const scored = reviews > 0 ? ` ${reviews} ${reviews === 1 ? "website" : "websites"} scored so far.` : "";
-  return `${name}, ${title}, on the ${SITE_NAME} jury (${panel}): scores websites on ${pillarList(rules)}.${scored}`;
+function describe(rules: AwardRules, name: string, title: string, panel: string) {
+  return `${name}, ${title}, on the ${SITE_NAME} jury (${panel}): scores websites on ${pillarList(rules)}.`;
 }
 
 /** A long bio cut to a ~160-character meta description, at a word boundary. */
@@ -38,9 +37,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const data = await getJurorPage(slug);
   if (!data) return { title: "Juror not found", robots: { index: false } };
-  const { juror, reviews } = data;
+  const { juror } = data;
   const title = jurorTitle(juror.name, juror.title);
-  const description = juror.bio ? snippet(juror.bio) : describe(await getAwardRules(), juror.name, juror.title, panelName(juror.panel), reviews.length);
+  const description = juror.bio ? snippet(juror.bio) : describe(await getAwardRules(), juror.name, juror.title, panelName(juror.panel));
   return {
     title: { absolute: title },
     description,
@@ -128,7 +127,7 @@ export default async function JurorPage({ params }: Params) {
       <JurorProfileView
         juror={juror}
         reviews={reviews}
-        about={juror.bio ?? describe(rules, juror.name, juror.title, panel, reviews.length)}
+        about={juror.bio ?? describe(rules, juror.name, juror.title, panel)}
         onTheJury={`Every juror scores websites on ${pillarList(rules)}, each site in its own judging week, and signs a short review. The final score is the jury's average alone; community votes never count.`}
       />
     </>

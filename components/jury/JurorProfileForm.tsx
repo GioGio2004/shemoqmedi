@@ -11,6 +11,7 @@ import {
   type JurorWork,
 } from "@/convex-helpers-api";
 import { friendlyError } from "@/lib/errors";
+import { formatScore } from "@/lib/format";
 import { isImageKit } from "@/lib/imageLoader";
 import { CATEGORIES, CATEGORY_GROUPS, LIMITS } from "@/lib/taxonomy";
 import { ArrowIcon } from "@/components/site/ui";
@@ -921,6 +922,34 @@ function Group({
 }
 
 /**
+ * How many sites the juror scored and the average they gave. Private: the
+ * public profile and /jury don't show it (only this dashboard and the admin).
+ * Counts sites whose judging week has closed, as their public reviews do.
+ */
+function MyScoring({ slug }: { slug: string }) {
+  const page = useQuery(api.jury.getBySlug, { slug });
+  if (!page) return null;
+  const n = page.reviews.length;
+  const mean = n > 0 ? page.reviews.reduce((sum, r) => sum + r.average, 0) / n : null;
+  return (
+    <div className="grid gap-3 rounded-3xl border border-black/10 p-4">
+      <p className="eyebrow">Your scoring · only you see this</p>
+      <dl className="grid grid-cols-2 gap-4">
+        <div className="grid content-start gap-1">
+          <dt className="text-xs text-black/55">Websites scored</dt>
+          <dd className="text-2xl font-semibold tracking-[-0.04em] tabular-nums">{n}</dd>
+        </div>
+        <div className="grid content-start gap-1">
+          <dt className="text-xs text-black/55">Average score given</dt>
+          <dd className="text-2xl font-semibold tracking-[-0.04em] tabular-nums">{formatScore(mean)}</dd>
+        </div>
+      </dl>
+      <p className="text-xs leading-relaxed text-black/55">Counted once each judging week closes.</p>
+    </div>
+  );
+}
+
+/**
  * /jury/profile: a juror edits their profile and photo. With `claimed` (just
  * claimed from a claim link) their badge and share links come first.
  */
@@ -980,6 +1009,7 @@ export function JuryProfile({ claimed }: { claimed?: boolean }) {
                 {live.location && <p className="text-sm text-black/50">{live.location}</p>}
               </div>
             </div>
+            <MyScoring slug={me.slug} />
             <div className="grid gap-3">
               <Link
                 href={`/jury/${me.slug}`}

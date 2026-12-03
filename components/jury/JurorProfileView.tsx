@@ -164,12 +164,11 @@ export function JurorProfileView({
   const experience = juror.experience ?? [];
   const education = juror.education ?? [];
   const work = juror.work ?? [];
-  const meanGiven = reviews.length > 0 ? reviews.reduce((sum, r) => sum + r.average, 0) / reviews.length : null;
+  // How many sites a juror scored and their average are not public (their
+  // own dashboard and the admin show them).
   const stats: [string, string][] = [
     ["Panel", panel],
     ["On the jury since", juror.joinedAt && !preview ? formatDate(juror.joinedAt) : "When you claim"],
-    ["Websites scored", String(reviews.length)],
-    ["Average score given", formatScore(meanGiven)],
   ];
 
   return (
@@ -231,16 +230,11 @@ export function JurorProfileView({
       </header>
 
       <div className="container-site pb-12">
-        <dl className="grid grid-cols-2 border-t border-black/10 md:grid-cols-4">
+        <dl className="grid grid-cols-2 border-t border-black/10">
           {stats.map(([term, value], i) => (
             <div
               key={term}
-              className={[
-                "grid content-start gap-3 py-6 md:py-8",
-                i > 0 ? "md:border-l md:border-black/10 md:pl-6" : "",
-                i % 2 === 1 ? "border-l border-black/10 pl-5" : "",
-                i >= 2 ? "border-t border-black/10 md:border-t-0" : "",
-              ].join(" ")}
+              className={["grid content-start gap-3 py-6 md:py-8", i > 0 ? "border-l border-black/10 pl-5 md:pl-6" : ""].join(" ")}
             >
               <dt className="eyebrow">{term}</dt>
               <dd className="text-xl font-semibold tracking-[-0.03em] tabular-nums md:text-2xl">{value}</dd>
@@ -323,52 +317,47 @@ export function JurorProfileView({
           </Row>
         )}
 
-        <Row
-          id="juror-reviews-title"
-          heading="Reviews"
-          aside={reviews.length > 0 ? `${reviews.length} ${reviews.length === 1 ? "website" : "websites"} scored` : undefined}
-        >
-          {reviews.length === 0 ? (
-            <p className="text-[15px] text-black/55">
-              {preview
-                ? "Your reviews appear here, with your name, once each judging week closes."
-                : "No reviews yet. Reviews appear here once each judging week closes."}
-            </p>
-          ) : (
-            <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2">
-              {reviews.map((r) => (
-                <li key={r.listing.slug} className="grid content-start gap-4">
-                  <Link
-                    href={`/sites/${r.listing.slug}`}
-                    className="relative block aspect-video overflow-hidden rounded-2xl border border-black/8 bg-black/5"
-                    tabIndex={-1}
-                    aria-hidden="true"
-                  >
-                    {r.listing.coverUrl && (
-                      <Image
-                        src={r.listing.coverUrl}
-                        alt={`${r.listing.title} website, main screenshot`}
-                        fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1280px) 40vw, 480px"
-                        className="object-cover object-top"
-                      />
-                    )}
-                  </Link>
-                  <div className="flex items-baseline justify-between gap-4">
-                    <Link href={`/sites/${r.listing.slug}`} className="truncate text-lg font-semibold tracking-[-0.02em] hover:underline">
-                      {r.listing.title}
+        {/* No count, and no empty state on the public page: a new juror's page doesn't say they haven't scored yet. */}
+        {(reviews.length > 0 || preview) && (
+          <Row id="juror-reviews-title" heading="Reviews">
+            {reviews.length === 0 ? (
+              <p className="text-[15px] text-black/55">Your reviews appear here, with your name, once each judging week closes.</p>
+            ) : (
+              <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2">
+                {reviews.map((r) => (
+                  <li key={r.listing.slug} className="grid content-start gap-4">
+                    <Link
+                      href={`/sites/${r.listing.slug}`}
+                      className="relative block aspect-video overflow-hidden rounded-2xl border border-black/8 bg-black/5"
+                      tabIndex={-1}
+                      aria-hidden="true"
+                    >
+                      {r.listing.coverUrl && (
+                        <Image
+                          src={r.listing.coverUrl}
+                          alt={`${r.listing.title} website, main screenshot`}
+                          fill
+                          sizes="(max-width: 640px) 100vw, (max-width: 1280px) 40vw, 480px"
+                          className="object-cover object-top"
+                        />
+                      )}
                     </Link>
-                    <p className="font-mono text-2xl font-semibold tabular-nums" aria-label={`Score ${formatScore(r.average)} out of 10`}>
-                      {formatScore(r.average)}
-                    </p>
-                  </div>
-                  {r.comment && <p className="text-[15px] leading-relaxed whitespace-pre-line text-black/80">{r.comment}</p>}
-                  <p className={`${mono} text-black/55`}>{formatDate(r.updatedAt)}</p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Row>
+                    <div className="flex items-baseline justify-between gap-4">
+                      <Link href={`/sites/${r.listing.slug}`} className="truncate text-lg font-semibold tracking-[-0.02em] hover:underline">
+                        {r.listing.title}
+                      </Link>
+                      <p className="font-mono text-2xl font-semibold tabular-nums" aria-label={`Score ${formatScore(r.average)} out of 10`}>
+                        {formatScore(r.average)}
+                      </p>
+                    </div>
+                    {r.comment && <p className="text-[15px] leading-relaxed whitespace-pre-line text-black/80">{r.comment}</p>}
+                    <p className={`${mono} text-black/55`}>{formatDate(r.updatedAt)}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Row>
+        )}
 
         <Row id="on-the-jury-title" heading="On the jury">
           <div className="grid max-w-2xl gap-6 text-[15px] leading-relaxed text-black/70">
