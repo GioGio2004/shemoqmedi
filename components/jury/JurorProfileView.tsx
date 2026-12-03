@@ -1,6 +1,5 @@
 import Link from "next/link";
-import type { JurorEducation, JurorExperience, JurorWork } from "@/convex-helpers-api";
-import type { JuryCategory } from "@/lib/taxonomy";
+import type { JurorEducation, JurorExperience, JurorPanel, JurorWork } from "@/convex-helpers-api";
 import { MediaImage as Image } from "@/components/site/MediaImage";
 import { ArrowIcon, PillLink } from "@/components/site/ui";
 import { formatDate, formatScore, hostOf } from "@/lib/format";
@@ -14,7 +13,7 @@ export type ProfileJuror = {
   slug?: string;
   name: string;
   title: string;
-  category: JuryCategory | null;
+  panel?: JurorPanel | null;
   location: string | null;
   website: string | null;
   linkedinUrl: string | null;
@@ -159,7 +158,7 @@ export function JurorProfileView({
   onTheJury: string;
   preview?: boolean;
 }) {
-  const panel = panelName(juror.category);
+  const panel = panelName(juror.panel);
   const website = safeUrl(juror.website);
   const linkedin = linkedinUrl(juror.linkedinUrl);
   const experience = juror.experience ?? [];

@@ -1,7 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex-helpers-api";
-import { certificateImage, panelName } from "@/lib/certificate";
+import { certificateImage } from "@/lib/certificate";
 import { certificateCode, verifyUrl } from "@/lib/certificateCode";
 import { getJuryReviews } from "@/lib/listings";
 
@@ -67,7 +67,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
       score: award.score,
       title: award.listing.title,
       creditName: award.listing.creditName,
-      jurors: ordered.map((r) => ({ name: r.juror.name, panel: panelName(r.juror.category) })),
+      jurors: ordered.map((r) => ({ name: r.juror.name, panel: r.juror.panel?.name ?? null })),
       // Month and Year winners are scored again in their own rounds, so the
       // listing's weekly pillar scores would not add up to their score.
       pillars:

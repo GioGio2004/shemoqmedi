@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!data) return { title: "Juror not found", robots: { index: false } };
   const { juror, reviews } = data;
   const title = jurorTitle(juror.name, juror.title);
-  const description = juror.bio ? snippet(juror.bio) : describe(await getAwardRules(), juror.name, juror.title, panelName(juror.category), reviews.length);
+  const description = juror.bio ? snippet(juror.bio) : describe(await getAwardRules(), juror.name, juror.title, panelName(juror.panel), reviews.length);
   return {
     title: { absolute: title },
     description,
@@ -64,7 +64,7 @@ export default async function JurorPage({ params }: Params) {
   if (!data) notFound();
   const { juror, reviews } = data;
   const rules = await getAwardRules();
-  const panel = panelName(juror.category);
+  const panel = panelName(juror.panel);
   const website = safeUrl(juror.website);
   const linkedin = linkedinUrl(juror.linkedinUrl);
   const sameAs = [website, linkedin].filter((l): l is string => l !== null);

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { JurorPublic } from "@/convex-helpers-api";
-import { JURY_CATEGORIES } from "@/lib/taxonomy";
 import { JurorPhoto } from "./JurorPhoto";
 
 export type DirectoryMember = JurorPublic & { evaluations: number };
@@ -13,7 +12,6 @@ const COPY = {
     members: (n: number) => `${n} ${n === 1 ? "member" : "members"}`,
     scored: (n: number) => `${n} scored`,
     founding: "Founding",
-    panels: Object.fromEntries(JURY_CATEGORIES.map((c) => [c.slug, c.name])) as Record<string, string>,
     noPanel: "Jury",
   },
   ka: {
@@ -22,31 +20,32 @@ const COPY = {
     members: (n: number) => `${n} წევრი`,
     scored: (n: number) => `${n} შეფასება`,
     founding: "დამფუძნებელი",
-    panels: {
-      design: "დიზაინი და UI",
-      product: "პროდუქტი და UX კვლევა",
-      brand: "ბრენდი და კრეატიული მიმართულება",
-      motion: "მოუშენი, 3D და კრეატიული დეველოპმენტი",
-      engineering: "ინჟინერია და წარმადობა",
-      accessibility: "ხელმისაწვდომობა და ინკლუზიური დიზაინი",
-      growth: "მარკეტინგი და ზრდა",
-      venture: "ვენჩურები და სტარტაპები",
-      academic: "აკადემია, SEO და კონტენტი",
-    } as Record<string, string>,
     noPanel: "ჟიური",
   },
 };
 type Copy = (typeof COPY)["en"];
 
-/** Members by panel, in JURY_CATEGORIES order; jurors without a panel last, under "Jury". */
-function byPanel(jurors: DirectoryMember[], t: Copy) {
-  const panels: { key: string; name: string; members: DirectoryMember[] }[] = JURY_CATEGORIES.map((c) => ({
-    key: c.slug,
-    name: t.panels[c.slug] ?? c.name,
-    members: jurors.filter((j) => j.category === c.slug),
-  }));
-  panels.push({ key: "jury", name: t.noPanel, members: jurors.filter((j) => j.category === null) });
-  return panels.filter((p) => p.members.length > 0);
+/**
+ * Members by panel, in the order an admin set for the panels; jurors without
+ * a panel last, under "Jury". Georgian: the panel's Georgian name, else its
+ * English one.
+ */
+export function byPanel(jurors: DirectoryMember[], noPanel: string, lang: "en" | "ka") {
+  const panels = new Map<string, { key: string; name: string; order: number; members: DirectoryMember[] }>();
+  const none: DirectoryMember[] = [];
+  for (const j of jurors) {
+    if (!j.category || !j.panel) {
+      none.push(j);
+      continue;
+    }
+    const name = (lang === "ka" && j.panel.nameKa) || j.panel.name;
+    const band = panels.get(j.category) ?? { key: j.category, name, order: j.panel.order, members: [] };
+    band.members.push(j);
+    panels.set(j.category, band);
+  }
+  const bands = [...panels.values()].sort((a, b) => a.order - b.order);
+  if (none.length > 0) bands.push({ key: "_none", name: noPanel, order: Infinity, members: none });
+  return bands;
 }
 
 /** One member: portrait, name, role, location. The whole tile links to their profile. */
@@ -99,7 +98,7 @@ export function JuryDirectory({ jurors, lang = "en" }: { jurors: DirectoryMember
           {t.jurors(jurors.length)}
         </p>
       </div>
-      {byPanel(jurors, t).map((panel) => (
+      {byPanel(jurors, t.noPanel, lang).map((panel) => (
         <div
           key={panel.key}
           className="grid gap-6 border-b border-black/10 py-10 last:border-b-0 md:grid-cols-12 md:gap-10 md:py-14"

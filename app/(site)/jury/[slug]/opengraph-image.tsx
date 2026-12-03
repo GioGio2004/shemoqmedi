@@ -66,7 +66,7 @@ export default async function JurorOpenGraphImage({ params }: { params: Promise<
   const juror = data?.juror;
   const name = juror ? displayName(juror.name) : "Shemoqmedi Jury";
   const title = juror?.title ?? "";
-  const panel = juror ? panelName(juror.category) : "";
+  const panel = juror ? panelName(juror.panel) : "";
   const photo = await photoData(juror?.imageUrl ?? null);
   const crowSrc = `data:image/png;base64,${crow.toString("base64")}`;
   // The longest word must fit on one line (Geist is about 0.56em per letter).

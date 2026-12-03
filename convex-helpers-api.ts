@@ -6,7 +6,7 @@
 
 import { type DefaultFunctionArgs, type FunctionReference, anyApi } from "convex/server";
 import { type GenericId as Id } from "convex/values";
-import type { AwardRules, AwardSlug, CreatorTier, JuryCategory, RegionSlug } from "@/lib/taxonomy";
+import type { AwardRules, AwardSlug, CreatorTier, RegionSlug } from "@/lib/taxonomy";
 import type { RegisterArgs, UploadAuth } from "@/lib/imagekitUpload";
 import type { RegisterVideoArgs } from "@/lib/videoUpload";
 
@@ -180,12 +180,20 @@ export type JurorEducation = { school: string; degree?: string; field?: string; 
 /** A notable piece of a juror's work. */
 export type JurorWork = { title: string; url?: string; year?: string; description?: string };
 
+/**
+ * A juror's jury panel. Panels are edited by an admin (names, order), so the
+ * site takes them from here, never from a list of its own. nameKa: the name
+ * on /ka/jury (null: use name). order: the panel's place on /jury, 0 first.
+ */
+export type JurorPanel = { name: string; nameKa: string | null; order: number };
+
 /** A jury member as shown on the site. imageUrl null: grey placeholder. */
 export type JurorPublic = {
   slug: string;
   name: string;
   title: string;
-  category: JuryCategory | null; // jury panel
+  category: string | null; // jury panel slug
+  panel?: JurorPanel | null; // null: no panel; absent from backends before 2026-12-03
   location: string | null;
   website: string | null; // null: render no website link at all
   linkedinUrl: string | null;
@@ -202,7 +210,8 @@ export type JurorPublic = {
 export type ClaimJurorPreview = {
   name: string;
   title: string;
-  category: JuryCategory | null;
+  category: string | null;
+  panel?: JurorPanel | null;
   location: string | null;
   bio: string | null;
   website: string | null;

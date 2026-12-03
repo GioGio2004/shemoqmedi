@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import QRCode from "qrcode";
 import { badgeSvg } from "@/lib/badgeSvg";
-import { JURY_CATEGORIES, type AwardSlug } from "@/lib/taxonomy";
+import type { AwardSlug } from "@/lib/taxonomy";
 import { SITE_URL } from "@/lib/site";
 
 // The award certificate: an A4 portrait poster in the award's own colours,
@@ -74,10 +74,6 @@ export function certificateDate(tier: AwardSlug, period: string, date: string) {
   }
   const [y, m, d] = date.split("-").map(Number);
   return `${d} ${MONTHS[m - 1]} ${y}`;
-}
-
-export function panelName(slug: string | null) {
-  return JURY_CATEGORIES.find((c) => c.slug === slug)?.name ?? null;
 }
 
 export function certificateFilename(slug: string) {

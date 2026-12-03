@@ -200,20 +200,6 @@ export const AWARD_RULES: AwardRules = {
   resubmitMonths: 12,
 };
 
-/** Jury panels (mirrors the backend's JURY_CATEGORIES). */
-export const JURY_CATEGORIES = [
-  { slug: "design", name: "Design & UI" },
-  { slug: "product", name: "Product & UX Research" },
-  { slug: "brand", name: "Brand & Creative Direction" },
-  { slug: "motion", name: "Motion, 3D & Creative Development" },
-  { slug: "engineering", name: "Engineering & Performance" },
-  { slug: "accessibility", name: "Accessibility & Inclusive Design" },
-  { slug: "growth", name: "Marketing & Growth" },
-  { slug: "venture", name: "Venture & Startups" },
-  { slug: "academic", name: "Academic, SEO & Content" },
-] as const;
-export type JuryCategory = (typeof JURY_CATEGORIES)[number]["slug"];
-
 export type CategorySlug = (typeof CATEGORIES)[number]["slug"];
 export type TechnologyName = (typeof TECHNOLOGIES)[number]["name"];
 export type RegionSlug = (typeof REGIONS)[number]["slug"];

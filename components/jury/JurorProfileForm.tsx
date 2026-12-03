@@ -970,7 +970,7 @@ export function JuryProfile({ claimed }: { claimed?: boolean }) {
               />
               <div className="grid gap-1 px-1 pb-1">
                 <p className="eyebrow">
-                  {panelName(me.category)}
+                  {panelName(me.panel)}
                   {me.isFounding ? " · Founding" : ""}
                 </p>
                 <p className="text-2xl leading-tight font-semibold tracking-[-0.04em] [overflow-wrap:anywhere]">

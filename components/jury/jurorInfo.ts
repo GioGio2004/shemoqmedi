@@ -1,5 +1,5 @@
 import { SITE_NAME } from "@/lib/site";
-import { JURY_CATEGORIES, type JuryCategory } from "@/lib/taxonomy";
+import type { JurorPanel } from "@/convex-helpers-api";
 
 /** Only http(s) links are rendered; anything else (javascript:, data:) is dropped. */
 export function safeUrl(raw: string | null | undefined): string | null {
@@ -28,8 +28,8 @@ export function linkedinUrl(raw: string | null | undefined): string | null {
 }
 
 /** "Design & UI"; jurors without a panel are just "Jury". */
-export function panelName(category: JuryCategory | null) {
-  return JURY_CATEGORIES.find((c) => c.slug === category)?.name ?? "Jury";
+export function panelName(panel: JurorPanel | null | undefined) {
+  return panel?.name ?? "Jury";
 }
 
 /** Google shows roughly 60–65 characters of a title (it cuts by width). */

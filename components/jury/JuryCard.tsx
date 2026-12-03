@@ -53,7 +53,7 @@ export function JuryCard({
         )}
       </div>
       <div>
-        <p className="eyebrow">{panelName(juror.category)}</p>
+        <p className="eyebrow">{panelName(juror.panel)}</p>
         <p
           className={cn(
             "mt-2 font-semibold tracking-[-0.04em] text-black",
