@@ -1,5 +1,6 @@
 import type { AwardSlug } from "@/lib/taxonomy";
 import { CROW, CROW_HEIGHT, GLYPHS, SEAL_ARC, SEAL_WORD, TAG_TITLE, UNITS_PER_EM } from "@/lib/badgeArt";
+import { SPINE } from "@/lib/badgeSpineArt";
 import {
   SEAL_SIZE,
   SIGNATURE_THEME,
@@ -13,7 +14,8 @@ import {
 // Draws an award's badge from the artwork (lib/badgeArt.ts): the round seal
 // or the horizontal tag, in the award's signature look or the other theme,
 // with the award's date (or First 100 member number) set in the same
-// lettering. Server only: it carries the artwork. Served at /badge/<award>
+// lettering; or the tall spine (lib/badgeSpineArt.ts), in the award's own
+// colour, without a date. Server only: it carries the artwork. Served at /badge/<award>
 // and drawn inline (components/badges/BadgeArt.tsx) where badges animate.
 
 export type BadgeInput = {
@@ -33,7 +35,7 @@ export type BadgeText = { x: number; y: number; size: number; glyphs: { char: st
  * letter, so a page of badges doesn't repeat every letter's outline).
  */
 export type BadgePart = {
-  part: "bg" | "ring" | "arc" | "crow" | "perch" | "small" | "word" | "date" | "title" | "sub";
+  part: "bg" | "ring" | "arc" | "crow" | "perch" | "small" | "word" | "date" | "title" | "sub" | "rule" | "stack";
   tag: "circle" | "rect" | "path" | "text";
   use?: "crow" | "arc";
   text?: BadgeText;
@@ -160,10 +162,50 @@ function tag({ tier, period, date }: BadgeInput, p: Palette): { width: number; p
   };
 }
 
+/**
+ * The spine's ground and ink: the whole tab in the award's colour (the Spine
+ * board on the vertical badges canvas). The edge is the ground's own colour,
+ * except on the off-white Best Solo Creation, where a faint line keeps the
+ * tab from melting into a light page.
+ */
+const SPINE_PALETTE: Record<AwardSlug, { bg: string; ink: string; edge?: string }> = {
+  HM: { bg: "#9EA2A8", ink: BLACK },
+  SOTD: { bg: BLACK, ink: WHITE },
+  SOTM: { bg: RED, ink: WHITE },
+  SOTY: { bg: BLACK, ink: GOLD },
+  BSC: { bg: "#F4F1EA", ink: BLACK, edge: "rgba(10,10,10,0.14)" },
+  F100: { bg: "#FF4D00", ink: BLACK },
+};
+
+function spine(tier: AwardSlug): BadgePart[] {
+  const { bg, ink, edge } = SPINE_PALETTE[tier];
+  const e = SPINE.edge;
+  return [
+    {
+      part: "bg",
+      tag: "rect",
+      attrs: { x: e / 2, y: e / 2, width: SPINE.width - e, height: SPINE.height - e, fill: bg, stroke: edge ?? bg, "stroke-width": e },
+    },
+    { part: "title", tag: "path", attrs: { fill: ink, d: SPINE.title[tier] } },
+    { part: "rule", tag: "rect", attrs: { ...SPINE.rule, fill: ink } },
+    { part: "stack", tag: "path", attrs: { fill: ink, d: SPINE.stack } },
+    {
+      part: "crow",
+      tag: "path",
+      use: "crow",
+      attrs: { fill: ink, transform: crowAt(SPINE.crow.x, SPINE.crow.width, SPINE.crow.perchTop), d: CROW },
+    },
+    { part: "perch", tag: "rect", attrs: { ...SPINE.perch, fill: ink } },
+  ];
+}
+
 /** The badge as data: its size and its parts in drawing order. */
 export function badgeModel(input: BadgeInput): BadgeModel {
-  const p = palette(input.tier, input.theme ?? SIGNATURE_THEME[input.tier]);
   const label = badgeLabel(input.tier, input.period, input.date);
+  if (input.shape === "spine") {
+    return { width: SPINE.width, height: SPINE.height, label, shape: "spine", parts: spine(input.tier) };
+  }
+  const p = palette(input.tier, input.theme ?? SIGNATURE_THEME[input.tier]);
   if (input.shape === "seal") {
     return { width: SEAL_SIZE, height: SEAL_SIZE, label, shape: "seal", parts: seal(input, p) };
   }

@@ -392,6 +392,24 @@ html[data-menu-open] .site-header {
   .badge-reveal[data-in] .badge-art[data-shape="tag"] [data-part="sub"] {
     --at: 480ms;
   }
+  /* The spine reads top down: its name, the rule, the stack, then the crow lands on the perch. */
+  .badge-reveal[data-in] .badge-art[data-shape="spine"] [data-part="title"] {
+    --at: 150ms;
+  }
+  .badge-reveal[data-in] .badge-art[data-shape="spine"] [data-part="rule"] {
+    --at: 250ms;
+    animation-name: badge-draw;
+    animation-duration: 0.45s;
+  }
+  .badge-reveal[data-in] .badge-art[data-shape="spine"] [data-part="stack"] {
+    --at: 330ms;
+  }
+  .badge-reveal[data-in] .badge-art[data-shape="spine"] [data-part="perch"] {
+    --at: 450ms;
+  }
+  .badge-reveal[data-in] .badge-art[data-shape="spine"] [data-part="crow"] {
+    --at: 600ms;
+  }
 
   /* After landing: a small nod every few seconds, and a hop on hover. */
   .badge-reveal[data-in] .badge-art .badge-crow {

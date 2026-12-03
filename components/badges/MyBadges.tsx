@@ -6,6 +6,8 @@ import { useQuery } from "convex/react";
 import { api, type PublicAward } from "@/convex-helpers-api";
 import {
   SIGNATURE_THEME,
+  SPINE_HEIGHT,
+  SPINE_WIDTH,
   badgeLabel,
   badgePath,
   embedCode,
@@ -20,10 +22,11 @@ type Size = "s" | "m" | "l";
 type Look = "own" | BadgeTheme;
 type Options = { shape: BadgeShape; look: Look; size: Size; corner: boolean; motion: boolean };
 
-/** Height on the page, in px. The seal is square; the tag's width follows its text. */
+/** Height on the page, in px. The seal is square; the tag's width follows its text; the spine is 3 : 10. */
 const HEIGHTS: Record<BadgeShape, Record<Size, number>> = {
   seal: { s: 96, m: 128, l: 168 },
   tag: { s: 40, m: 56, l: 72 },
+  spine: { s: 160, m: 200, l: 240 },
 };
 
 const pill = (on: boolean) =>
@@ -90,16 +93,18 @@ function CopyButton({ text }: { text: string }) {
 
 function BadgeCard({ award, options }: { award: PublicAward; options: Options }) {
   const { shape, look, size, corner, motion } = options;
-  const theme = look === "own" ? undefined : look;
+  // The spine has one look per award: its own colour.
+  const theme = look === "own" || shape === "spine" ? undefined : look;
   const label = badgeLabel(award.tier, award.period, award.date);
   const path = badgePath(award.slug, { shape, theme, motion });
   // A tag is as wide as its lettering: read the real proportions off the image.
   const [ratio, setRatio] = useState<{ key: string; value: number } | null>(null);
-  const known = shape === "seal" ? 1 : ratio?.key === `${award.slug}|${shape}` ? ratio.value : null;
+  const known =
+    shape === "seal" ? 1 : shape === "spine" ? SPINE_WIDTH / SPINE_HEIGHT : ratio?.key === `${award.slug}|${shape}` ? ratio.value : null;
   const height = HEIGHTS[shape][size];
   const width = Math.round(height * (known ?? 4.2));
   const code = embedCode({ origin: ORIGIN, slug: award.slug, label, shape, theme, motion, width, height, corner });
-  const onDark = (theme ?? SIGNATURE_THEME[award.tier]) === "light";
+  const onDark = shape !== "spine" && (theme ?? SIGNATURE_THEME[award.tier]) === "light";
 
   return (
     <li className="grid gap-5 rounded-3xl border border-black/10 p-5 md:p-6">
@@ -114,7 +119,7 @@ function BadgeCard({ award, options }: { award: PublicAward; options: Options })
       </div>
 
       {/* The badge at the size it will have on the page, on the opposite tone so its edge shows. */}
-      <div className={cn("grid min-h-[208px] place-items-center rounded-2xl p-6 transition-colors", onDark ? "bg-black" : "bg-black/[0.04]")}>
+      <div className={cn("grid min-h-[272px] place-items-center rounded-2xl p-6 transition-colors", onDark ? "bg-black" : "bg-black/[0.04]")}>
         {/* eslint-disable-next-line @next/next/no-img-element -- the award's own SVG badge */}
         <img
           key={path}
@@ -184,23 +189,27 @@ export function MyBadges() {
           legend="Shape"
           name="shape"
           value={options.shape}
-          onChange={(v) => setOptions((o) => ({ ...o, shape: v, corner: v === "seal" ? o.corner : false }))}
+          onChange={(v) => setOptions((o) => ({ ...o, shape: v, corner: v === "tag" ? false : o.corner }))}
           options={[
             ["tag", "Tag"],
             ["seal", "Seal"],
+            ["spine", "Spine"],
           ]}
         />
-        <Choice
-          legend="Colours"
-          name="look"
-          value={options.look}
-          onChange={(v) => set("look", v)}
-          options={[
-            ["own", "Its own"],
-            ["light", "Light"],
-            ["dark", "Dark"],
-          ]}
-        />
+        {/* The spine comes in its award's own colour only. */}
+        {options.shape !== "spine" && (
+          <Choice
+            legend="Colours"
+            name="look"
+            value={options.look}
+            onChange={(v) => set("look", v)}
+            options={[
+              ["own", "Its own"],
+              ["light", "Light"],
+              ["dark", "Dark"],
+            ]}
+          />
+        )}
         <Choice
           legend="Size"
           name="size"
@@ -216,10 +225,12 @@ export function MyBadges() {
           legend="Placement"
           name="corner"
           value={options.corner ? "corner" : "inline"}
-          onChange={(v) => setOptions((o) => ({ ...o, corner: v === "corner", shape: v === "corner" ? "seal" : o.shape }))}
+          onChange={(v) =>
+            setOptions((o) => ({ ...o, corner: v === "corner", shape: v === "corner" && o.shape === "tag" ? "seal" : o.shape }))
+          }
           options={[
             ["inline", "In the page"],
-            ["corner", "Pinned corner"],
+            ["corner", options.shape === "spine" ? "Pinned to the side" : "Pinned corner"],
           ]}
         />
         <Choice
@@ -258,7 +269,7 @@ export function MyBadges() {
           <span className="font-mono text-[11px] text-black/60">03</span>
           <p className="mt-1">
             <strong className="font-semibold text-black">Done.</strong> The badge is one small image that links to your
-            award page. A pinned corner badge stays at the bottom right of the window.
+            award page. A pinned seal stays at the bottom right of the window; a pinned spine stands on its right edge.
           </p>
         </li>
       </ol>

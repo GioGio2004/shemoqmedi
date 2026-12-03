@@ -64,7 +64,11 @@ const sideFor = (rules: AwardRules): Sample[] => [
 const STEPS = [
   { n: "01", title: "Win it", text: "Badges aren't handed out. Each one is drawn for an award a site really won, with its date." },
   { n: "02", title: "Claim your site", text: "Only the verified owner gets the badge. Open your site's page and claim it if you haven't." },
-  { n: "03", title: "Copy one line", text: "Pick the seal or the tag, light or dark, and paste the code in your footer. It links to your award page." },
+  {
+    n: "03",
+    title: "Copy one line",
+    text: "Pick the seal, the tag or the spine and paste the code in your footer, or pin it to the window. It links to your award page.",
+  },
 ];
 
 function SealCard({ sample, index, note }: { sample: Sample; index: number; note?: React.ReactNode }) {
@@ -198,6 +202,29 @@ export default async function BadgesPage() {
               </ul>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="spine-title" className="container-site border-t border-black/10 py-16 md:py-24">
+        <div className="grid gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <h2 id="spine-title" className="text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.05] font-semibold tracking-[-0.045em]">
+              A spine on the edge
+            </h2>
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-black/60">
+              The tall tab stands on the side of the window, the whole of it in the award&apos;s colour, with the crow at
+              its foot. It stays put while the page scrolls and opens the award&apos;s page.
+            </p>
+          </div>
+          <ul className="grid grid-cols-3 gap-4 sm:grid-cols-6 lg:col-span-8">
+            {[...tiers, ...side].map((s, i) => (
+              <li key={s.tier} className="grid place-items-center rounded-2xl bg-black/[0.04] px-3 py-5">
+                <BadgeReveal delay={i * 80} className="w-full max-w-[112px]">
+                  <BadgeArt shape="spine" tier={s.tier} period={s.period} date={s.date} />
+                </BadgeReveal>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

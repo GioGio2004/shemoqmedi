@@ -495,6 +495,9 @@ export function loadFont(path, variation = {}) {
   return {
     unitsPerEm,
     axes,
+    /** hhea ascender / descender (font units; the descender is negative): what a browser's line box uses. */
+    ascender: tables.hhea.data.readInt16BE(4),
+    descender: tables.hhea.data.readInt16BE(6),
     has: (char) => cmap.has(char.codePointAt(0)),
     glyph(char) {
       const gid = cmap.get(char.codePointAt(0));

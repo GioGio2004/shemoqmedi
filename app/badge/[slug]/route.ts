@@ -1,9 +1,10 @@
 import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex-helpers-api";
+import { badgeShape } from "@/lib/badgeInfo";
 import { badgeSvg } from "@/lib/badgeSvg";
 
 // /badge/<award slug> — the badge image for one real award.
-//   ?shape=seal   the round seal (default: the horizontal tag)
+//   ?shape=seal   the round seal; ?shape=spine the tall tab (default: the horizontal tag)
 //   ?theme=light|dark   (default: the award's signature look)
 //   ?motion=1     the crow hops when it loads, then nods now and then
 // Unknown or revoked awards get a 404, so a badge can't be made up: it
@@ -31,7 +32,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
     tier: award.tier,
     period: award.period,
     date: award.date,
-    shape: query.get("shape") === "seal" ? "seal" : "tag",
+    shape: badgeShape(query.get("shape")),
     theme: theme === "light" || theme === "dark" ? theme : undefined,
     motion: query.get("motion") === "1",
   });

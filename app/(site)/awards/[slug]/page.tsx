@@ -99,9 +99,15 @@ export default async function AwardPage({ params }: Params) {
         </div>
         <div className="grid gap-6 rounded-3xl border border-black/10 p-6 md:p-8">
           <BadgeDefs />
-          <BadgeReveal className="mx-auto w-full max-w-[220px]">
-            <BadgeArt shape="seal" tier={award.tier} period={award.period} date={award.date} />
-          </BadgeReveal>
+          {/* The award's seal and its spine, the tab winners pin to their site's edge. */}
+          <div className="flex items-center justify-center gap-6">
+            <BadgeReveal className="w-full max-w-[200px]">
+              <BadgeArt shape="seal" tier={award.tier} period={award.period} date={award.date} />
+            </BadgeReveal>
+            <BadgeReveal delay={140} className="w-[66px] shrink-0">
+              <BadgeArt shape="spine" tier={award.tier} period={award.period} date={award.date} />
+            </BadgeReveal>
+          </div>
           <dl className="grid gap-3 text-sm">
             <div className="flex justify-between gap-4 border-b border-black/10 pb-3">
               <dt className="text-black/55">Award</dt>

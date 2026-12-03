@@ -1,11 +1,12 @@
 import { ImageResponse } from "next/og";
 import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex-helpers-api";
+import { badgeShape } from "@/lib/badgeInfo";
 import { badgeSvg } from "@/lib/badgeSvg";
 
 // /badge/<award slug>/png — the same badge as /badge/<slug>, as a PNG, for
 // places that can't show SVG: emails (Gmail, Outlook) above all.
-//   ?shape=seal   the round seal (default: the horizontal tag)
+//   ?shape=seal   the round seal; ?shape=spine the tall tab (default: the horizontal tag)
 //   ?theme=light|dark
 // Drawn at 3x for sharp screens; the email sets the display size.
 // Unknown or revoked awards get a 404, like the SVG.
@@ -33,7 +34,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
     tier: award.tier,
     period: award.period,
     date: award.date,
-    shape: query.get("shape") === "seal" ? "seal" : "tag",
+    shape: badgeShape(query.get("shape")),
     theme: theme === "light" || theme === "dark" ? theme : undefined,
   });
   const w = Number(/width="([\d.]+)"/.exec(svg)?.[1] ?? 0);
