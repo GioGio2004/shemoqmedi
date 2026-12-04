@@ -394,7 +394,8 @@ export type SubmitArgs = {
 export type PublicApiType = {
   media: {
     /** Signed parameters for one browser → ImageKit upload (signed-in users). */
-    uploadAuth: A<{ site: string; label: string; contentType: string }, UploadAuth>;
+    /** File name <site>-<category>-<label>-shemoqmedi-space; `category` names a site that isn't listed yet. */
+    uploadAuth: A<{ site: string; label: string; contentType: string; category?: string }, UploadAuth>;
     /** Record a finished ImageKit upload (screenshots only); returns the id submit takes. */
     register: M<RegisterArgs, Id<"media">>;
     /** Presigned URL for one browser → Cloudflare R2 video upload (signed-in users). */

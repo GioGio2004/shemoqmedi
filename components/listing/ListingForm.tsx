@@ -459,7 +459,8 @@ export function ListingForm() {
         await uploadVideoToR2(file, { site: title, label }, (args) => getVideoUploadUrl(args), setProgress),
       );
     }
-    const args = await uploadToImageKit(file, { site: title, label }, getUploadAuth);
+    // The main category goes into the file name (<site>-<category>-<label>-shemoqmedi-space).
+    const args = await uploadToImageKit(file, { site: title, label, category: categories[0] }, getUploadAuth);
     return await registerMedia(args);
   }
 
