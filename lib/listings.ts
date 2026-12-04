@@ -1,7 +1,6 @@
 import { cache } from "react";
 import { fetchQuery } from "convex/nextjs";
 import { unstable_cache } from "next/cache";
-import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { unstable_rethrow } from "next/navigation";
 import {
   api,
@@ -20,19 +19,19 @@ import { AWARD_RULES, type AwardRules } from "@/lib/taxonomy";
 // `dynamic = "force-static"` + `revalidate` (Convex reads are POST requests,
 // which Next would otherwise treat as uncacheable).
 //
-// Failures: during `next build` a read degrades to an empty state so a Convex
-// outage cannot fail a deploy. At runtime (first render or ISR revalidation)
-// it throws, so Next keeps serving the last good page instead of caching an
-// empty page or a 404 for a real listing. A genuine "not found" is a null
-// result, not an error, and still returns null.
+// Failures throw, at build time too (SEO audit, 4 Dec 2026). A build that
+// could not read Convex used to publish empty directories, a sitemap without
+// sites and 404s for real listings; now that build fails and Vercel keeps the
+// last good deployment live. At runtime (first render or ISR revalidation) a
+// throw makes Next keep serving the last good page. A genuine "not found" is a
+// null result, not an error, and still returns null.
 
-async function safe<T>(label: string, run: () => Promise<T>, fallback: T): Promise<T> {
+async function safe<T>(label: string, run: () => Promise<T>): Promise<T> {
   try {
     return await run();
   } catch (error) {
     unstable_rethrow(error);
     console.error(`${label} failed:`, error);
-    if (process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD) return fallback;
     throw error;
   }
 }
@@ -40,18 +39,41 @@ async function safe<T>(label: string, run: () => Promise<T>, fallback: T): Promi
 // cache(): generateMetadata and the page share one read per render (fetchQuery
 // is a POST, which Next does not dedupe).
 
-/** Every public listing (max 200), newest first. Filter in code. */
+const PUBLIC_STATUSES = ["in_voting", "awarded", "archived"] as const;
+
+/**
+ * Every public listing, newest first, a page at a time (SEO audit, 4 Dec
+ * 2026: the old single read stopped at 200, which would drop older sites'
+ * screenshots from the image sitemap and their links from the directory).
+ */
+async function readAllPublicListings(): Promise<PublicListing[]> {
+  const all: PublicListing[] = [];
+  for (const status of PUBLIC_STATUSES) {
+    let cursor: string | null = null;
+    for (;;) {
+      const res: { page: PublicListing[]; isDone: boolean; continueCursor: string } = await fetchQuery(
+        api.listings.listPublicPage,
+        { status, paginationOpts: { numItems: 100, cursor } },
+      );
+      all.push(...res.page);
+      if (res.isDone) break;
+      cursor = res.continueCursor;
+    }
+  }
+  return all.sort((a, b) => b.publishedAt - a.publishedAt);
+}
+
+/** Every public listing, newest first. Filter in code. */
 export const getPublicListings = cache(
-  (): Promise<PublicListing[]> =>
-    safe("listings.listPublic", () => fetchQuery(api.listings.listPublic, {}), []),
+  (): Promise<PublicListing[]> => safe("listings.listPublicPage", readAllPublicListings),
 );
 
 export const getListing = cache((slug: string): Promise<PublicListing | null> =>
-  safe("listings.getPublicBySlug", () => fetchQuery(api.listings.getPublicBySlug, { slug }), null),
+  safe("listings.getPublicBySlug", () => fetchQuery(api.listings.getPublicBySlug, { slug })),
 );
 
 export function getPublicSlugs() {
-  return safe("listings.publicSlugs", () => fetchQuery(api.listings.publicSlugs, {}), []);
+  return safe("listings.publicSlugs", () => fetchQuery(api.listings.publicSlugs, {}));
 }
 
 /**
@@ -70,26 +92,26 @@ export const getJuryReviews = cache(async (slug: string): Promise<JuryReview[]> 
 });
 
 export function getJurors(): Promise<(JurorPublic & { evaluations: number })[]> {
-  return safe("jury.listPublic", () => fetchQuery(api.jury.listPublic, {}), []);
+  return safe("jury.listPublic", () => fetchQuery(api.jury.listPublic, {}));
 }
 
 /** Public jurors (claimed and on the jury), for static params and the sitemap. */
 export function getJurorSlugs(): Promise<{ slug: string; updatedAt: number }[]> {
-  return safe("jury.publicSlugs", () => fetchQuery(api.jury.publicSlugs, {}), []);
+  return safe("jury.publicSlugs", () => fetchQuery(api.jury.publicSlugs, {}));
 }
 
 /** /jury/<slug>; null for unclaimed or removed jurors. */
 export const getJurorPage = cache((slug: string): Promise<JurorPage | null> =>
-  safe("jury.getBySlug", () => fetchQuery(api.jury.getBySlug, { slug }), null),
+  safe("jury.getBySlug", () => fetchQuery(api.jury.getBySlug, { slug })),
 );
 
 export const getCreator = cache(
   (slug: string): Promise<{ creator: PublicCreator; listings: PublicListing[]; awards?: PublicAward[] } | null> =>
-    safe("creators.getBySlug", () => fetchQuery(api.creators.getBySlug, { slug }), null),
+    safe("creators.getBySlug", () => fetchQuery(api.creators.getBySlug, { slug })),
 );
 
 export function getCreators(): Promise<CreatorSummary[]> {
-  return safe("creators.listPublic", () => fetchQuery(api.creators.listPublic, {}), []);
+  return safe("creators.listPublic", () => fetchQuery(api.creators.listPublic, {}));
 }
 
 /**
@@ -100,7 +122,7 @@ export function getCreators(): Promise<CreatorSummary[]> {
  */
 export const getCollectionCounts = unstable_cache(
   async (): Promise<Record<string, number>> => {
-    const listings = await fetchQuery(api.listings.listPublic, {});
+    const listings = await readAllPublicListings();
     return Object.fromEntries(
       allCollections().map((c) => [c.tag, listings.filter(c.match).length]),
     );
@@ -130,7 +152,7 @@ export function latestBsc(listings: PublicListing[]) {
 
 /** An active award (/awards/<slug>); null when revoked or unknown. */
 export const getAward = cache((slug: string): Promise<PublicAward | null> =>
-  safe("awards.getBySlug", () => fetchQuery(api.awards.getBySlug, { slug }), null),
+  safe("awards.getBySlug", () => fetchQuery(api.awards.getBySlug, { slug })),
 );
 
 /**
@@ -149,7 +171,7 @@ export const getListingAwards = cache(async (slug: string): Promise<PublicAward[
 
 /** Award slugs for the sitemap and static params. */
 export function getAwardSlugs(): Promise<{ slug: string; createdAt: number }[]> {
-  return safe("awards.publicSlugs", () => fetchQuery(api.awards.publicSlugs, {}), []);
+  return safe("awards.publicSlugs", () => fetchQuery(api.awards.publicSlugs, {}));
 }
 
 /**

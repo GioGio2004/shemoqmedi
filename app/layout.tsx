@@ -45,6 +45,10 @@ export const metadata: Metadata = {
     apple: { url: "/icons/crow-180.png", sizes: "180x180" },
   },
   manifest: "/crow.webmanifest",
+  // Search engines may show large previews of our screenshots. Pages that set
+  // their own robots (noindex on account, sign-in, thin collections...)
+  // replace this whole object, so it never reaches them.
+  robots: { "max-image-preview": "large" },
 };
 
 export const viewport: Viewport = {

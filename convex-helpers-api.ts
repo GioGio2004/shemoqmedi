@@ -418,8 +418,16 @@ export type PublicApiType = {
     >;
   };
   listings: {
-    /** All public listings (max 200), newest first. */
+    /** The newest 200 public listings. Superseded by listPublicPage (no cap); kept for old builds. */
     listPublic: Q<Empty, PublicListing[]>;
+    /** One page of the public listings in one status, newest first (at most 100 a page). */
+    listPublicPage: Q<
+      {
+        status: "in_voting" | "awarded" | "archived";
+        paginationOpts: { numItems: number; cursor: string | null };
+      },
+      { page: PublicListing[]; isDone: boolean; continueCursor: string }
+    >;
     getPublicBySlug: Q<{ slug: string }, PublicListing | null>;
     /** Current slug of the public listing that used to have `slug` (renamed in the admin), or null. */
     resolveSlug: Q<{ slug: string }, string | null>;

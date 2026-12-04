@@ -223,7 +223,7 @@ function buildJsonLd(listing: PublicListing, meta: { title: string; description:
   const images = listingImageUrls(listing);
   const awards = rankedAwards(listing);
   const video = listingVideo(listing);
-  // One entity for the site's maker, shared by the work and its screenshots.
+  // One entity for the site's maker, shared by the work and its video.
   const creator = {
     "@type": listing.creatorTier === "solo" ? "Person" : "Organization",
     // Same @id as the creator profile's main entity.
@@ -253,9 +253,11 @@ function buildJsonLd(listing: PublicListing, meta: { title: string; description:
         name: listing.title,
         description: listing.tagline,
         url: listing.url,
-        // Google Images reads creator and creditText from ImageObject and
-        // shows them with the screenshot (same URLs as the image sitemap and
-        // the page's <img src>).
+        // The screenshots (same URLs as the image sitemap and the page's
+        // <img src>). No creator, creditText or copyrightNotice on them:
+        // designing the site is not taking or owning its screenshot, and we
+        // hold no data on who does (SEO audit, 4 Dec 2026). The designer is
+        // credited on the work itself and in each caption.
         image:
           images.length > 0
             ? images.map((src, i) => ({
@@ -265,9 +267,6 @@ function buildJsonLd(listing: PublicListing, meta: { title: string; description:
                 url: pageImageUrl(src),
                 name: screenshotCaption(listing.title, i, images.length),
                 caption: `${screenshotCaption(listing.title, i, images.length)}, web design by ${listing.creditName}`,
-                creator,
-                creditText: listing.creditName,
-                copyrightNotice: `© ${listing.creditName}`,
                 representativeOfPage: i === 0,
               }))
             : undefined,
