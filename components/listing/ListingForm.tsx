@@ -103,7 +103,7 @@ const schema = z.object({
   extras: z
     .array(mediaFile("Each extra screenshot", IMAGE_TYPES, MAX_IMAGE_INPUT_BYTES, "a PNG, JPG or WebP image"))
     .max(LIMITS.gallery, `Add up to ${LIMITS.gallery} more screenshots.`),
-  // Compressed before upload; its length and the stored 15 MB limit are checked then.
+  // Compressed before upload; its length and the stored size limit are checked then.
   video: mediaFile("Preview video", VIDEO_TYPES, LIMITS.videoInputBytes, "an MP4, WebM or MOV file").nullable(),
 });
 

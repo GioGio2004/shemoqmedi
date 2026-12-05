@@ -1,11 +1,13 @@
 // Browser-side preview-video pipeline (identical copy in shemoqmedi-admin/lib/videoUpload.ts).
 //
-//   video ─▶ H.264 MP4 (max 1280 px wide, ~2 Mbps, ≤ 30 fps, no sound, fast start) ─▶ Cloudflare R2
+//   video ─▶ H.264 MP4 (max 1280 px wide, up to 3 Mbps, ≤ 30 fps, no sound, fast start) ─▶ Cloudflare R2
+//
+// A long video gets a lower bitrate so it still fits the size limit.
 //
 // R2 serves the file exactly as uploaded: no re-encoding (which is what
 // spent ImageKit's video processing units) and no bandwidth bill. So the
 // file has to be web-sized before it leaves the browser: a 40-second
-// screen recording comes out at about 10 MB. H.264 MP4 plays in every
+// screen recording comes out at about 15 MB. H.264 MP4 plays in every
 // browser. The upload URL is signed by Convex (media.videoUploadUrl) and the
 // result is registered with media.registerVideo, which returns the id the
 // listing mutations accept.
@@ -19,15 +21,15 @@ import {
   Mp4OutputFormat,
   Output,
   Quality,
-  canEncodeVideo,
 } from "mediabunny";
+import { h264Encoders } from "./h264Encoders";
 import { UploadError, seoSlug } from "./imagekitUpload";
 
 export const VIDEO_MAX_WIDTH = 1280;
-const VIDEO_BITRATE = 2_000_000;
+const VIDEO_BITRATE = 3_000_000;
 const VIDEO_MAX_FPS = 30;
 /** Keep in sync with LIMITS.videoBytes / videoSeconds / videoInputBytes. */
-export const MAX_VIDEO_BYTES = 15 * 1024 * 1024;
+export const MAX_VIDEO_BYTES = 30 * 1024 * 1024;
 export const MAX_VIDEO_SECONDS = 60;
 export const MAX_VIDEO_INPUT_BYTES = 500 * 1024 * 1024;
 
@@ -62,7 +64,7 @@ export async function compressVideo(
       return { blob: file as Blob };
     }
     throw new UploadError(
-      "This browser cannot compress videos. Use a recent Chrome, Edge or Safari, or pick a file of 15 MB or less.",
+      "This browser cannot compress videos. Use a recent Chrome, Edge or Safari, or pick a file of 30 MB or less.",
     );
   };
 
@@ -87,10 +89,12 @@ export async function compressVideo(
     const width = even(track.displayWidth * scale);
     const height = even(track.displayHeight * scale);
     // An explicit bitrate (a bare number would be a 0–1 quality level): predictable file sizes.
-    const quality = new Quality({ bitrate: VIDEO_BITRATE, bitrateMode: "variable" });
-    if (typeof VideoEncoder === "undefined" || !(await canEncodeVideo("avc", { width, height, quality }))) {
-      return asIs();
-    }
+    // Up to VIDEO_BITRATE, less for a long video, so the file fits (90% of the limit).
+    const budget = Math.floor((MAX_VIDEO_BYTES * 8 * 0.9) / Math.max(1, duration || MAX_VIDEO_SECONDS));
+    const quality = new Quality({ bitrate: Math.max(800_000, Math.min(VIDEO_BITRATE, budget)), bitrateMode: "variable" });
+    // The software encoder first: the hardware one writes frames with blocks on pale, flat areas (lib/h264Encoders.ts).
+    const encoders = await h264Encoders(width, height, quality);
+    if (!encoders.length) return asIs();
 
     let fps = 0;
     try {
@@ -99,38 +103,44 @@ export async function compressVideo(
       // unknown: keep the source frame rate
     }
 
-    const output = new Output({ format: new Mp4OutputFormat({ fastStart: "in-memory" }), target: new BufferTarget() });
-    const conversion = await Conversion.init({
-      input,
-      output,
-      tracks: "primary",
-      video: {
-        codec: "avc",
-        width,
-        height,
-        fit: "fill",
-        quality,
-        ...(fps > VIDEO_MAX_FPS + 1 ? { frameRate: VIDEO_MAX_FPS } : {}),
-        forceTranscode: true,
-      },
-      audio: { discard: true },
-      tags: {},
-      showWarnings: false,
-    });
-    if (!conversion.isValid) return asIs();
-    if (onProgress) conversion.onProgress = (p) => onProgress(p);
-    try {
-      await conversion.execute();
-    } catch {
-      return asIs();
+    // Each encoder in turn: one that fails to start or stops halfway hands over to the next.
+    let buffer: ArrayBuffer | null = null;
+    for (const hardwareAcceleration of encoders) {
+      const output = new Output({ format: new Mp4OutputFormat({ fastStart: "in-memory" }), target: new BufferTarget() });
+      try {
+        const conversion = await Conversion.init({
+          input,
+          output,
+          tracks: "primary",
+          video: {
+            codec: "avc",
+            width,
+            height,
+            fit: "fill",
+            quality,
+            hardwareAcceleration,
+            ...(fps > VIDEO_MAX_FPS + 1 ? { frameRate: VIDEO_MAX_FPS } : {}),
+            forceTranscode: true,
+          },
+          audio: { discard: true },
+          tags: {},
+          showWarnings: false,
+        });
+        if (!conversion.isValid) continue;
+        if (onProgress) conversion.onProgress = (p) => onProgress(p);
+        await conversion.execute();
+        buffer = output.target.buffer;
+        if (buffer) break;
+      } catch {
+        // try the next encoder
+      }
     }
-    const buffer = output.target.buffer;
     if (!buffer) return asIs();
     const blob = new Blob([buffer], { type: "video/mp4" });
     // Already-tiny originals can beat our settings; keep the smaller one.
     if (blob.size > file.size && file.type === "video/mp4" && file.size <= MAX_VIDEO_BYTES) return { blob: file };
     if (blob.size > MAX_VIDEO_BYTES) {
-      throw new UploadError("This video is still over 15 MB after compression. Trim it and try again.");
+      throw new UploadError("This video is still over 30 MB after compression. Trim it and try again.");
     }
     return { blob, width, height };
   } finally {

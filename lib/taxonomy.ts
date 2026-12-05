@@ -250,7 +250,7 @@ export const LIMITS = {
   /** Max screenshot size in bytes. */
   imageBytes: 5 * 1024 * 1024,
   /** Max preview-video size in bytes, as stored (after compression in the browser). */
-  videoBytes: 15 * 1024 * 1024,
+  videoBytes: 30 * 1024 * 1024,
   /** Largest video file people can pick (it is compressed before upload). */
   videoInputBytes: 500 * 1024 * 1024,
   /** Max preview-video length in seconds. */
