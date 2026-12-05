@@ -8,7 +8,7 @@ import { awardName } from "@/lib/badgeInfo";
 import { collectionHref } from "@/lib/collections";
 import { getAwardRules, getFirst100Count } from "@/lib/listings";
 import { score } from "@/lib/scoringCopy";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, DEFAULT_SHARE_IMAGE } from "@/lib/site";
 import type { AwardRules, AwardSlug } from "@/lib/taxonomy";
 
 const title = "Website Award Badges";
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     url: "/badges",
     title,
     description,
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Shemoqmedi: the web's finest websites" }],
+    images: [DEFAULT_SHARE_IMAGE],
   },
 };
 

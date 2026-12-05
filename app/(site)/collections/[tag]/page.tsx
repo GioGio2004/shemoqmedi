@@ -14,7 +14,7 @@ import {
 } from "@/lib/collections";
 import { collectionAbout } from "@/lib/collectionCopy";
 import { getAwardRules, getPublicListings } from "@/lib/listings";
-import { absoluteUrl, SITE_NAME } from "@/lib/site";
+import { absoluteUrl, SITE_NAME, DEFAULT_SHARE_IMAGE } from "@/lib/site";
 
 // Convex reads are POST requests, which Next treats as uncacheable; force-static
 // keeps the page static (ISR) and revalidate refreshes it in the background.
@@ -55,7 +55,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       url,
       title: collection.title,
       description,
-      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Shemoqmedi: the web's finest websites" }],
+      images: [DEFAULT_SHARE_IMAGE],
     },
     // Thin pages stay reachable and pass their links on, but are not indexed
     // until they fill up (they are left out of the sitemap too).

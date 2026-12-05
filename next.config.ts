@@ -52,6 +52,8 @@ const nextConfig: NextConfig = {
       // Physical Voloo NFC stickers still point at /t/<uuid>. Never crawled;
       // people tapping one land on the home page rather than a 404.
       { source: "/t/:path*", destination: "/" },
+      // The default share picture became a static file (app/opengraph-image.png).
+      { source: "/opengraph-image", destination: "/opengraph-image.png" },
     ];
     // The apex is a Vercel domain redirect today, so requests for it never
     // reach this app (apex /en/sites/x → www/en/sites/x → www/sites/x). If the

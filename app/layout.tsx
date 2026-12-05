@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   // Defaults for pages that set no openGraph: Next fills og:title and
   // og:description from the page's own title and description, and the image
-  // comes from app/opengraph-image.tsx. No url, title or description here:
+  // comes from app/opengraph-image.png. No url, title or description here:
   // they would label every such page as the home page. A page that sets
   // openGraph replaces this whole object (Next merges metadata one key deep),
   // so it must repeat siteName, locale, type and images itself.

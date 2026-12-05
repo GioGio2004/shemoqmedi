@@ -4,7 +4,7 @@ import { BadgeArt, BadgeDefs } from "@/components/badges/BadgeArt";
 import { BadgeReveal } from "@/components/badges/BadgeReveal";
 import { PillLink } from "@/components/site/ui";
 import { awardName } from "@/lib/badgeInfo";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, DEFAULT_SHARE_IMAGE } from "@/lib/site";
 import type { AwardSlug } from "@/lib/taxonomy";
 
 const title = "The Crow: Why It's Our Mascot";
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     url: "/crow",
     title,
     description,
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Shemoqmedi: the web's finest websites" }],
+    images: [DEFAULT_SHARE_IMAGE],
   },
 };
 

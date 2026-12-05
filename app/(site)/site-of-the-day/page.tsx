@@ -9,7 +9,7 @@ import { MIN_INDEXABLE } from "@/lib/collections";
 import { getAwardRules, getPublicListings } from "@/lib/listings";
 import { ruleCollectionAbout, sotdDescription, sotdLede } from "@/lib/scoringCopy";
 import type { AwardRules } from "@/lib/taxonomy";
-import { SITE_NAME, absoluteUrl } from "@/lib/site";
+import { SITE_NAME, absoluteUrl, DEFAULT_SHARE_IMAGE } from "@/lib/site";
 import { SOTD_PATH, formatDay, formatMonth, sotdWinners, utcToday, wonOn } from "@/lib/sotd";
 
 // Convex reads are POST requests, which Next treats as uncacheable; force-static
@@ -48,7 +48,7 @@ export async function generateMetadata(): Promise<Metadata> {
       url: SOTD_PATH,
       title: TITLE,
       description: text,
-      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Shemoqmedi: the web's finest websites" }],
+      images: [DEFAULT_SHARE_IMAGE],
     },
     // Reachable and followed from day one, indexed once it has a few winners.
     ...(winners.length < MIN_INDEXABLE ? { robots: { index: false, follow: true } } : {}),

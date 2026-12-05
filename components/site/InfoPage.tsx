@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PageHero } from "@/components/listing/PageHero";
 import { PillLink } from "@/components/site/ui";
 import { kaTwinOf } from "@/lib/kaPages";
+import { DEFAULT_SHARE_IMAGE } from "@/lib/site";
 
 /** One titled block of an information page (About, Jury, How we score). */
 export type InfoSection = { id: string; heading: string; body: React.ReactNode };
@@ -108,6 +109,6 @@ export function infoOpenGraph(path: string, title: string, description: string) 
     url: path,
     title,
     description,
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Shemoqmedi: the web's finest websites" }],
+    images: [DEFAULT_SHARE_IMAGE],
   };
 }

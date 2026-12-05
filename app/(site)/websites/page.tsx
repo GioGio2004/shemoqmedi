@@ -3,7 +3,7 @@ import { PageHero } from "@/components/listing/PageHero";
 import { DirectoryBrowser } from "@/components/listing/DirectoryBrowser";
 import { PillLink } from "@/components/site/ui";
 import { getPublicListings } from "@/lib/listings";
-import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
+import { SITE_NAME, SITE_URL, absoluteUrl, DEFAULT_SHARE_IMAGE } from "@/lib/site";
 
 // Every public site with the directory's filters (award, category, region,
 // tech). The home page shows only the latest 20 and links here.
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     url: "/websites",
     title,
     description,
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Shemoqmedi: the web's finest websites" }],
+    images: [DEFAULT_SHARE_IMAGE],
   },
 };
 

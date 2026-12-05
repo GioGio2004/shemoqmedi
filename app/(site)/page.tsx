@@ -29,7 +29,7 @@ import { LiveVotingRail } from "@/components/listing/LiveVotingRail";
 import { PageHero } from "@/components/listing/PageHero";
 import { PillLink } from "@/components/site/ui";
 import { getCreators, getPublicListings } from "@/lib/listings";
-import { SITE_NAME, SITE_URL, SOCIAL_PROFILES, absoluteUrl } from "@/lib/site";
+import { SITE_NAME, SITE_URL, SOCIAL_PROFILES, absoluteUrl, DEFAULT_SHARE_IMAGE } from "@/lib/site";
 
 // Title and description are the root defaults (app/layout.tsx), which Next
 // also copies into og:title and og:description. This openGraph replaces the
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     locale: "en_US",
     url: "/",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Shemoqmedi: the web's finest websites" }],
+    images: [DEFAULT_SHARE_IMAGE],
   },
 };
 

@@ -19,7 +19,7 @@ import { categoryName, categoryPhrase, collectionHref, regionName, technologySlu
 import { formatDay, wonOn } from "@/lib/sotd";
 import { formatDate, formatScore, hostOf } from "@/lib/format";
 import { isImageKit, optimizedImageUrl } from "@/lib/imageLoader";
-import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
+import { SITE_NAME, SITE_URL, absoluteUrl, DEFAULT_SHARE_IMAGE } from "@/lib/site";
 import { AWARDS, listingCategories } from "@/lib/taxonomy";
 import { listingImageUrls, screenshotCaption, listingVideo, pageImageUrl } from "@/lib/imageSeo";
 import { badgeLabel, badgePath } from "@/lib/badgeInfo";
@@ -146,12 +146,12 @@ function listingDescription(listing: PublicListing) {
 /**
  * Social card from the cover: ImageKit crops it to a 1200x630 JPG from the top.
  * No cover: the site's default card (this page's openGraph replaces the root's,
- * so app/opengraph-image.tsx would not apply on its own).
+ * so app/opengraph-image.png would not apply on its own).
  */
 function socialImage(listing: PublicListing) {
   const src = listing.coverUrl;
   if (!src) {
-    return { url: "/opengraph-image", width: 1200, height: 630, alt: "Shemoqmedi: the web's finest websites" };
+    return DEFAULT_SHARE_IMAGE;
   }
   const alt = `${listing.title} website by ${listing.creditName}`;
   if (!isImageKit(src)) return { url: src, alt }; // older Convex file: real size unknown

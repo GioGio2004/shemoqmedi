@@ -3,7 +3,7 @@ import { PageHero } from "@/components/listing/PageHero";
 import { CreatorGrid } from "@/components/creators/CreatorCard";
 import { PillLink } from "@/components/site/ui";
 import { getCreators } from "@/lib/listings";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, DEFAULT_SHARE_IMAGE } from "@/lib/site";
 
 // Convex reads are POST requests, which Next treats as uncacheable; force-static
 // keeps the page static (ISR) and revalidate refreshes it in the background.
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     url: "/creators",
     title,
     description,
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Shemoqmedi: the web's finest websites" }],
+    images: [DEFAULT_SHARE_IMAGE],
   },
 };
 

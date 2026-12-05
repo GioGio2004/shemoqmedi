@@ -12,7 +12,7 @@ import { hostOf } from "@/lib/format";
 import { isImageKit } from "@/lib/imageLoader";
 import { pageImageUrl } from "@/lib/imageSeo";
 import { getCreator, getCreators } from "@/lib/listings";
-import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
+import { SITE_NAME, SITE_URL, absoluteUrl, DEFAULT_SHARE_IMAGE } from "@/lib/site";
 
 // Pre-rendered at build for every known creator, then refreshed at most once
 // a minute; a new creator renders on first visit. Convex reads are POST
@@ -78,7 +78,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       images: [
         cover
           ? coverOgImage(cover.coverUrl!, `${cover.title} website by ${creator.name}`)
-          : { url: "/opengraph-image", width: 1200, height: 630, alt: "Shemoqmedi: the web's finest websites" },
+          : DEFAULT_SHARE_IMAGE,
       ],
     },
   };

@@ -5,7 +5,7 @@ import { ListingGrid } from "@/components/listing/ListingGrid";
 import { PillLink } from "@/components/site/ui";
 import { MIN_INDEXABLE_COLLECTION } from "@/lib/collections";
 import { getAwardRules, getPublicListings } from "@/lib/listings";
-import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
+import { SITE_NAME, SITE_URL, absoluteUrl, DEFAULT_SHARE_IMAGE } from "@/lib/site";
 import { pct } from "@/lib/scoringCopy";
 import { GeorgianRoot } from "@/components/site/Georgian";
 import { KA_PAGES } from "@/lib/kaPages";
@@ -42,7 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
       url: "/ka",
       title,
       description,
-      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Shemoqmedi: the web's finest websites" }],
+      images: [DEFAULT_SHARE_IMAGE],
     },
   };
 }

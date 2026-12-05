@@ -7,6 +7,7 @@
 // not here.
 
 import type { Metadata } from "next";
+import { DEFAULT_SHARE_IMAGE } from "@/lib/site";
 
 export type KaPage = { ka: string; en: string | null; label: string };
 
@@ -46,6 +47,6 @@ export function kaOpenGraph(path: string, title: string, description: string) {
     url: path,
     title,
     description,
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Shemoqmedi: the web's finest websites" }],
+    images: [DEFAULT_SHARE_IMAGE],
   };
 }
